@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'services/location_service.dart';
+import 'services/google_maps_service.dart';
 
 class StreetViewScreen extends StatefulWidget {
   const StreetViewScreen({super.key});
@@ -249,10 +250,24 @@ class _StreetViewScreenState extends State<StreetViewScreen> {
                       // Center the starting scroll position
                       controller: _scrollController,
                       child: Image.network(
-                        _panoramas[_selectedPanoramaIndex],
+                        GoogleMapsService.getStreetViewUrl(
+                          latitude: _currentLocation.latitude,
+                          longitude: _currentLocation.longitude,
+                          width: 1400,
+                          height: 800,
+                        ),
+                        key: ValueKey('${_currentLocation.latitude}_${_currentLocation.longitude}'),
                         height: double.infinity,
                         width: 1400, // Oversized to allow sliding pan effect
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.network(
+                            'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1400&auto=format&fit=crop&q=80',
+                            height: double.infinity,
+                            width: 1400,
+                            fit: BoxFit.cover,
+                          );
+                        },
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
                           return Container(

@@ -210,6 +210,10 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                           child: Image.network(
                             _cityImages[_selectedCity]!,
                             fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: Colors.grey[200],
+                              child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                            ),
                           ),
                         ),
                         // Watermark Stamp overlay
@@ -446,6 +450,10 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                           child: Image.network(
                             _cityImages[_selectedCity]!,
                             fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: Colors.grey[200],
+                              child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                            ),
                           ),
                         ),
 

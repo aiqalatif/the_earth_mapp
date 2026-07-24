@@ -1,6 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'services/google_maps_service.dart';
+import 'services/location_service.dart';
+import 'services/location_webcam_service.dart';
 
 class LiveStreamPlayerScreen extends StatefulWidget {
   const LiveStreamPlayerScreen({super.key});
@@ -22,24 +26,66 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
   bool _isVideoLoading = true;
   bool _isMuted = false;
 
-  // Standard mock list of all camera options (shared with cameras_screen.dart)
-  final List<Map<String, dynamic>> _recommendedCameras = [
+  bool _isLoadingLocation = true;
+  LatLng? _userLocation;
+  List<Map<String, dynamic>> _sortedRecommendations = [];
+
+  // Camera list powered dynamically by Google Maps API (Street View & Satellite)
+  static final List<Map<String, dynamic>> _recommendedCameras = [
     {
       'id': '1',
-      'name': 'Earth Orbit Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-earth-rotating-in-space-42683-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
+      'name': 'Tokyo Shibuya Crossing Live',
+      'latitude': 35.6595,
+      'longitude': 139.7004,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 35.6595, longitude: 139.7004, heading: 210),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 35.6595, longitude: 139.7004),
+      'videoUrl': 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
+      'countryCode': 'JP',
+      'countryName': 'Japan',
+      'flagEmoji': '🇯🇵',
       'isFavorite': false,
-      'category': 'Space',
+      'category': 'City View',
     },
     {
       'id': '2',
-      'name': 'Cape Town Beach Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4',
+      'name': 'Paris Eiffel Tower View',
+      'latitude': 48.8584,
+      'longitude': 2.2945,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 48.8584, longitude: 2.2945, heading: 320),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 48.8584, longitude: 2.2945),
+      'videoUrl': 'https://media.w3.org/2010/05/bunny/trailer.mp4',
+      'countryCode': 'FR',
+      'countryName': 'France',
+      'flagEmoji': '🇫🇷',
+      'isFavorite': true,
+      'category': 'City View',
+    },
+    {
+      'id': '3',
+      'name': 'New York Times Square Live',
+      'latitude': 40.7580,
+      'longitude': -73.9855,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 40.7580, longitude: -73.9855, heading: 180),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 40.7580, longitude: -73.9855),
+      'videoUrl': 'https://www.w3schools.com/html/mov_bbb.mp4',
+      'countryCode': 'US',
+      'countryName': 'United States',
+      'flagEmoji': '🇺🇸',
+      'isFavorite': false,
+      'category': 'Traffic',
+    },
+    {
+      'id': '4',
+      'name': 'Cape Town Table Mountain',
+      'latitude': -33.9249,
+      'longitude': 18.4241,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: -33.9249, longitude: 18.4241, heading: 150),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: -33.9249, longitude: 18.4241),
+      'videoUrl': 'https://www.w3schools.com/html/movie.mp4',
       'countryCode': 'ZA',
       'countryName': 'South Africa',
       'flagEmoji': '🇿🇦',
@@ -47,10 +93,14 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       'category': 'Beaches',
     },
     {
-      'id': '3',
-      'name': 'Copenhagen Street Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'id': '5',
+      'name': 'Copenhagen Nyhavn Harbour',
+      'latitude': 55.6799,
+      'longitude': 12.5913,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 55.6799, longitude: 12.5913, heading: 110),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 55.6799, longitude: 12.5913),
+      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
       'countryCode': 'DK',
       'countryName': 'Denmark',
       'flagEmoji': '🇩🇰',
@@ -58,37 +108,19 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       'category': 'European Street',
     },
     {
-      'id': '4',
-      'name': 'Berlin Traffic Live Cam',
-      'imageUrl': 'https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-at-night-41547-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'Traffic',
-    },
-    {
-      'id': '5',
-      'name': 'Munich Skyline Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1520175480921-4edfa2983e0f?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-top-aerial-view-of-city-buildings-42691-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'City View',
-    },
-    {
       'id': '6',
-      'name': 'Yosemite National Park Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      'countryCode': 'US',
-      'countryName': 'United States',
-      'flagEmoji': '🇺🇸',
+      'name': 'Berlin Brandenburg Gate',
+      'latitude': 52.5163,
+      'longitude': 13.3777,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 52.5163, longitude: 13.3777, heading: 270),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 52.5163, longitude: 13.3777),
+      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+      'countryCode': 'DE',
+      'countryName': 'Germany',
+      'flagEmoji': '🇩🇪',
       'isFavorite': true,
-      'category': 'Nature',
+      'category': 'European Street',
     },
   ];
 
@@ -105,7 +137,32 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       }
       _isLiked = _activeCamera['isFavorite'] ?? false;
       _isInitialized = true;
+      
+      // Setup initial list before GPS coordinates are fetched
+      _sortedRecommendations = _recommendedCameras.where((cam) => cam['id'] != _activeCamera['id']).toList();
+      _initLocationAndRecommendations();
       _initVideoPlayer();
+    }
+  }
+
+  Future<void> _initLocationAndRecommendations() async {
+    try {
+      final location = await LocationService.getCurrentLocation();
+      if (mounted) {
+        setState(() {
+          _userLocation = location;
+          final allSorted = LocationWebcamService.getNearbyCameras(location);
+          _sortedRecommendations = allSorted.where((cam) => cam['id'] != _activeCamera['id']).toList();
+          _isLoadingLocation = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Failed to load dynamic recommendations: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingLocation = false;
+        });
+      }
     }
   }
 
@@ -132,7 +189,7 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       } else {
         final String streamUrl = (rawUrl != null && rawUrl.isNotEmpty)
             ? rawUrl
-            : 'https://assets.mixkit.co/videos/preview/mixkit-earth-rotating-in-space-42683-large.mp4';
+            : 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4';
         _videoController = VideoPlayerController.networkUrl(Uri.parse(streamUrl));
       }
 
@@ -160,6 +217,14 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       // Scramble views & likes slightly to simulate a real dynamic platform!
       _viewsCount = 10000 + (camera['id'].hashCode % 15000);
       _likesCount = 500 + (camera['id'].hashCode % 1000);
+      
+      // Update sorted recommendations list for the new active camera
+      if (_userLocation != null) {
+        final allSorted = LocationWebcamService.getNearbyCameras(_userLocation!);
+        _sortedRecommendations = allSorted.where((cam) => cam['id'] != _activeCamera['id']).toList();
+      } else {
+        _sortedRecommendations = _recommendedCameras.where((cam) => cam['id'] != _activeCamera['id']).toList();
+      }
     });
     _initVideoPlayer();
   }
@@ -230,9 +295,7 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     // Exclude the active camera from recommended cameras list
-    final recommendations = _recommendedCameras
-        .where((cam) => cam['id'] != _activeCamera['id'])
-        .toList();
+    final recommendations = _sortedRecommendations;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -309,13 +372,17 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                                       _activeCamera['imageUrl'],
                                       fit: BoxFit.cover,
                                       errorBuilder: (context, error, stackTrace) {
-                                        return Container(
-                                          color: const Color(0xFF111111),
-                                          child: const Center(
-                                            child: Icon(
-                                              Icons.error_outline_rounded,
-                                              color: Colors.white54,
-                                              size: 32,
+                                        return Image.network(
+                                          _activeCamera['fallbackImageUrl'] ?? 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, e, s) => Container(
+                                            color: const Color(0xFF111111),
+                                            child: const Center(
+                                              child: Icon(
+                                                Icons.error_outline_rounded,
+                                                color: Colors.white54,
+                                                size: 32,
+                                              ),
                                             ),
                                           ),
                                         );
@@ -573,6 +640,16 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                     child: Image.network(
                       camera['imageUrl'],
                       fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.network(
+                          camera['fallbackImageUrl'] ?? 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, e, s) => Container(
+                            color: Colors.grey[200],
+                            child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                          ),
+                        );
+                      },
                     ),
                   ),
 
@@ -659,6 +736,29 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                       height: 1.3,
                     ),
                   ),
+                  if (camera['distance'] != null) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.near_me_outlined,
+                          size: 10,
+                          color: Color(0xFF1E7E6C),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          camera['id'] == '7'
+                              ? 'In Orbit'
+                              : '${(camera['distance'] as double).toStringAsFixed(1)} km',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF1E7E6C),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

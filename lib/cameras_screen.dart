@@ -1,7 +1,10 @@
 // lib/cameras_screen.dart
 
 import 'package:flutter/material.dart';
-import 'upload_video_dialog.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'services/google_maps_service.dart';
+import 'services/location_service.dart';
+import 'services/location_webcam_service.dart';
 
 class CamerasScreen extends StatefulWidget {
   const CamerasScreen({super.key});
@@ -22,24 +25,65 @@ class _CamerasScreenState extends State<CamerasScreen> {
   // Custom height for the bottom navigation bar
   final double _bottomNavBarHeight = 76.0;
 
-  // Mock list of cameras matching both Mockups
-  final List<Map<String, dynamic>> _allCameras = [
+  bool _isLoadingLocation = true;
+  LatLng? _userLocation;
+  late List<Map<String, dynamic>> _camerasList;
+
+  static final List<Map<String, dynamic>> _allCameras = [
     {
       'id': '1',
-      'name': 'Earth Orbit Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-earth-rotating-in-space-42683-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
+      'name': 'Tokyo Shibuya Crossing Live',
+      'latitude': 35.6595,
+      'longitude': 139.7004,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 35.6595, longitude: 139.7004, heading: 210),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 35.6595, longitude: 139.7004),
+      'videoUrl': 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
+      'countryCode': 'JP',
+      'countryName': 'Japan',
+      'flagEmoji': '🇯🇵',
       'isFavorite': false,
-      'category': 'Space',
+      'category': 'City View',
     },
     {
       'id': '2',
-      'name': 'Cape Town Beach Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4',
+      'name': 'Paris Eiffel Tower View',
+      'latitude': 48.8584,
+      'longitude': 2.2945,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 48.8584, longitude: 2.2945, heading: 320),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 48.8584, longitude: 2.2945),
+      'videoUrl': 'https://media.w3.org/2010/05/bunny/trailer.mp4',
+      'countryCode': 'FR',
+      'countryName': 'France',
+      'flagEmoji': '🇫🇷',
+      'isFavorite': true,
+      'category': 'City View',
+    },
+    {
+      'id': '3',
+      'name': 'New York Times Square Live',
+      'latitude': 40.7580,
+      'longitude': -73.9855,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 40.7580, longitude: -73.9855, heading: 180),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 40.7580, longitude: -73.9855),
+      'videoUrl': 'https://www.w3schools.com/html/mov_bbb.mp4',
+      'countryCode': 'US',
+      'countryName': 'United States',
+      'flagEmoji': '🇺🇸',
+      'isFavorite': false,
+      'category': 'Traffic',
+    },
+    {
+      'id': '4',
+      'name': 'Cape Town Table Mountain',
+      'latitude': -33.9249,
+      'longitude': 18.4241,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: -33.9249, longitude: 18.4241, heading: 150),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: -33.9249, longitude: 18.4241),
+      'videoUrl': 'https://www.w3schools.com/html/movie.mp4',
       'countryCode': 'ZA',
       'countryName': 'South Africa',
       'flagEmoji': '🇿🇦',
@@ -47,10 +91,14 @@ class _CamerasScreenState extends State<CamerasScreen> {
       'category': 'Beaches',
     },
     {
-      'id': '3',
-      'name': 'Copenhagen Street Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'id': '5',
+      'name': 'Copenhagen Nyhavn Harbour',
+      'latitude': 55.6799,
+      'longitude': 12.5913,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 55.6799, longitude: 12.5913, heading: 110),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 55.6799, longitude: 12.5913),
+      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
       'countryCode': 'DK',
       'countryName': 'Denmark',
       'flagEmoji': '🇩🇰',
@@ -58,57 +106,37 @@ class _CamerasScreenState extends State<CamerasScreen> {
       'category': 'European Street',
     },
     {
-      'id': '4',
-      'name': 'Berlin Traffic Live Cam',
-      'imageUrl': 'https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-at-night-41547-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'Traffic',
-    },
-    {
-      'id': '5',
-      'name': 'Munich Skyline Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1520175480921-4edfa2983e0f?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://assets.mixkit.co/videos/preview/mixkit-top-aerial-view-of-city-buildings-42691-large.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'City View',
-    },
-    {
       'id': '6',
-      'name': 'Yosemite National Park Stream',
-      'imageUrl': 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=500&auto=format&fit=crop&q=80',
-      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      'countryCode': 'US',
-      'countryName': 'United States',
-      'flagEmoji': '🇺🇸',
+      'name': 'Berlin Brandenburg Gate',
+      'latitude': 52.5163,
+      'longitude': 13.3777,
+      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 52.5163, longitude: 13.3777, heading: 270),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 52.5163, longitude: 13.3777),
+      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+      'countryCode': 'DE',
+      'countryName': 'Germany',
+      'flagEmoji': '🇩🇪',
       'isFavorite': true,
-      'category': 'Nature',
+      'category': 'European Street',
+    },
+    {
+      'id': '7',
+      'name': 'Earth Orbit Satellite Stream',
+      'latitude': 0.0,
+      'longitude': 0.0,
+      'imageUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 0.0, longitude: 0.0, zoom: 2),
+      'fallbackImageUrl': 'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&auto=format&fit=crop&q=80',
+      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 0.0, longitude: 0.0, zoom: 2),
+      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+      'countryCode': 'US',
+      'countryName': 'NASA / Space',
+      'flagEmoji': '🌐',
+      'isFavorite': true,
+      'category': 'Space',
     },
   ];
 
-  void _openUploadDialog() async {
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (context) => const UploadVideoDialog(),
-    );
-    if (result != null) {
-      setState(() {
-        _allCameras.insert(0, result);
-        _historyCameras.insert(0, result);
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Added live stream: ${result['name']}')),
-        );
-      }
-    }
-  }
 
   // List of categories for category tab
   final List<Map<String, dynamic>> _categories = [
@@ -150,27 +178,62 @@ class _CamerasScreenState extends State<CamerasScreen> {
   @override
   void initState() {
     super.initState();
+    // Default to unsorted _allCameras copy as fallback
+    _camerasList = List.from(_allCameras);
+    
     // Pre-populate history stream items matching the Figma history lists
     _historyCameras.add(_allCameras[3]);
     _historyCameras.add(_allCameras[1]);
     _historyCameras.add(_allCameras[5]);
     _historyCameras.add(_allCameras[4]);
+
+    _initLocationAndCameras();
+  }
+
+  Future<void> _initLocationAndCameras() async {
+    try {
+      final location = await LocationService.getCurrentLocation();
+      if (mounted) {
+        setState(() {
+          _userLocation = location;
+          _camerasList = LocationWebcamService.getNearbyCameras(location);
+          
+          // Sync pre-populated history cameras with distance-aware entries
+          for (int i = 0; i < _historyCameras.length; i++) {
+            final matched = _camerasList.firstWhere(
+              (cam) => cam['id'] == _historyCameras[i]['id'],
+              orElse: () => _historyCameras[i],
+            );
+            _historyCameras[i] = matched;
+          }
+          
+          _isLoadingLocation = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Failed to load location-aware cameras: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingLocation = false;
+        });
+      }
+    }
   }
 
   void _toggleFavorite(String id) {
     setState(() {
-      final index = _allCameras.indexWhere((cam) => cam['id'] == id);
+      final index = _camerasList.indexWhere((cam) => cam['id'] == id);
       if (index != -1) {
-        _allCameras[index]['isFavorite'] = !_allCameras[index]['isFavorite'];
+        _camerasList[index]['isFavorite'] = !_camerasList[index]['isFavorite'];
       }
     });
   }
 
   List<Map<String, dynamic>> _getFilteredCameras() {
     if (_searchQuery.isEmpty) {
-      return _allCameras;
+      return _camerasList;
     }
-    return _allCameras
+    return _camerasList
         .where((cam) =>
             cam['name'].toString().toLowerCase().contains(_searchQuery.toLowerCase()) ||
             cam['countryName'].toString().toLowerCase().contains(_searchQuery.toLowerCase()))
@@ -187,16 +250,6 @@ class _CamerasScreenState extends State<CamerasScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      floatingActionButton: _currentIndex == 0
-          ? FloatingActionButton.extended(
-              backgroundColor: const Color(0xFF1A7A68),
-              foregroundColor: Colors.white,
-              elevation: 4,
-              onPressed: _openUploadDialog,
-              icon: const Icon(Icons.add_a_photo_outlined),
-              label: const Text('Upload Stream', style: TextStyle(fontWeight: FontWeight.bold)),
-            )
-          : null,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -286,25 +339,6 @@ class _CamerasScreenState extends State<CamerasScreen> {
                         : null,
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 13),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: _openUploadDialog,
-              tooltip: 'Upload Live Stream',
-              icon: const Icon(
-                Icons.video_call_rounded,
-                color: Color(0xFF1A7A68),
-                size: 32,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-tentPadding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                 ),
               ),
@@ -554,7 +588,7 @@ tentPadding: const EdgeInsets.symmetric(vertical: 13),
                     title: const Text('Reset All Favorites', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600)),
                     onTap: () {
                       setState(() {
-                        for (var cam in _allCameras) {
+                        for (var cam in _camerasList) {
                           cam['isFavorite'] = false;
                         }
                       });
@@ -598,6 +632,26 @@ tentPadding: const EdgeInsets.symmetric(vertical: 13),
 
   // ── Tab 1: Cameras Grid ────────────────────────────────────────────────────
   Widget _buildCamerasTab() {
+    if (_isLoadingLocation && _searchQuery.isEmpty) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(color: Color(0xFF1E7E6C)),
+            const SizedBox(height: 16),
+            Text(
+              'Detecting nearby cameras...',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF6B7280),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     final filteredList = _getFilteredCameras();
 
     if (filteredList.isEmpty) {
@@ -726,7 +780,7 @@ tentPadding: const EdgeInsets.symmetric(vertical: 13),
 
   // ── Tab 3: Favorites ───────────────────────────────────────────────────────
   Widget _buildFavoritesTab() {
-    final favoritesList = _allCameras.where((cam) => cam['isFavorite'] == true).toList();
+    final favoritesList = _camerasList.where((cam) => cam['isFavorite'] == true).toList();
 
     if (favoritesList.isEmpty) {
       return Center(
@@ -830,9 +884,13 @@ tentPadding: const EdgeInsets.symmetric(vertical: 13),
                           camera['imageUrl'],
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.grey[200],
-                              child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                            return Image.network(
+                              camera['fallbackImageUrl'] ?? 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, e, s) => Container(
+                                color: Colors.grey[200],
+                                child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                              ),
                             );
                           },
                           loadingBuilder: (context, child, loadingProgress) {
@@ -949,6 +1007,29 @@ tentPadding: const EdgeInsets.symmetric(vertical: 13),
                           color: Color(0xFF1F2937),
                         ),
                       ),
+                      if (camera['distance'] != null) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.near_me_outlined,
+                              size: 11,
+                              color: Color(0xFF1E7E6C),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              camera['id'] == '7'
+                                  ? 'In Orbit'
+                                  : '${(camera['distance'] as double).toStringAsFixed(1)} km away',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF1E7E6C),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
