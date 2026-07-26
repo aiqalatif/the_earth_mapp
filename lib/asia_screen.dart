@@ -143,14 +143,175 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
   // The primary theme color of the app
   final Color _primaryColor = const Color(0xFF1E7E6C);
 
-  // High quality list of destinations in Asia
+  // Search state variables
+  bool _isSearching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  // List tab state (0: All, 1: Seven Wonders, 2: Regions)
+  int _selectedListTab = 0;
+
+  // Region filtering
+  String _selectedRegion = 'All';
+
+  // High quality list of destinations around the globe
   final List<Map<String, dynamic>> _destinations = [
+    {
+      'name': 'Mecca',
+      'location': 'Mecca, Saudi Arabia',
+      'displayLocation': 'Masjid al-Haram, Mecca, Saudi Arabia',
+      'latitude': 21.4225,
+      'longitude': 39.8262,
+      'isWonder': false,
+      'region': 'Middle East',
+      'images': [
+        'https://images.unsplash.com/photo-1565552155433-7cb3f0c399a7?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1542856391-010fb87dcfed?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'Mecca is Islam\'s holiest city, birthplace of the Prophet Muhammad and the religion itself. It is home to the Kaaba, located in the center of the Masjid al-Haram, which is the direction of prayer for all Muslims worldwide.',
+      'elevation': '277 m (909 ft)',
+      'bestSeason': 'November to March',
+      'funFact': 'The Kaaba is opened twice a year for a cleaning ceremony known as "the cleaning of the Holy Kaaba".',
+      'weather': {
+        'temp': '38°',
+        'condition': 'Sunny',
+        'wind': '12 km/h',
+        'humidity': '32%',
+        'hourly': [
+          {'temp': '36°C', 'time': '12:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '38°C', 'time': '13:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '37°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded, 'highlight': true},
+          {'temp': '36°C', 'time': '15:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '34°C', 'time': '16:00', 'icon': Icons.wb_sunny_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '38°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'TUE', 'temp': '39°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '38°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '37°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '36°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Niagara Falls',
+      'location': 'Ontario, Canada / New York, USA',
+      'displayLocation': 'Niagara Falls, North America',
+      'latitude': 43.0962,
+      'longitude': -79.0377,
+      'isWonder': false,
+      'region': 'North America',
+      'images': [
+        'https://images.unsplash.com/photo-1461280360983-bd93eaa50516?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1527842891421-42eec682d9a6?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'Niagara Falls is a group of three waterfalls at the southern end of Niagara Gorge, spanning the border between Ontario, Canada and New York, USA. The Falls are renowned both for their beauty and as a valuable source of hydroelectric power.',
+      'elevation': '99 m (325 ft)',
+      'bestSeason': 'June to August',
+      'funFact': 'An estimated 3,160 tons of water flows over Niagara Falls every single second.',
+      'weather': {
+        'temp': '22°',
+        'condition': 'Cloudy',
+        'wind': '15 km/h',
+        'humidity': '65%',
+        'hourly': [
+          {'temp': '20°C', 'time': '12:00', 'icon': Icons.cloud_queue_rounded},
+          {'temp': '22°C', 'time': '13:00', 'icon': Icons.cloud_queue_rounded, 'highlight': true},
+          {'temp': '21°C', 'time': '14:00', 'icon': Icons.cloud_queue_rounded},
+          {'temp': '19°C', 'time': '15:00', 'icon': Icons.grain_rounded},
+          {'temp': '18°C', 'time': '16:00', 'icon': Icons.grain_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '22°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'TUE', 'temp': '20°', 'icon': Icons.grain_rounded},
+          {'day': 'WED', 'temp': '21°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '23°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '22°', 'icon': Icons.cloud_queue_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Hagia Sophia',
+      'location': 'Istanbul, Turkey',
+      'displayLocation': 'Sultan Ahmet, Istanbul, Turkey',
+      'latitude': 41.0086,
+      'longitude': 28.9802,
+      'isWonder': false,
+      'region': 'Europe',
+      'images': [
+        'https://images.unsplash.com/photo-1541059140907-862d53cac097?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1568322487059-05a8904732aa?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'Hagia Sophia is a monumental mosque and major historical site in Istanbul, Turkey. Originally constructed as a Christian cathedral in the 6th century, it is famous for its massive dome and stunning Byzantine architecture.',
+      'elevation': '35 m (115 ft)',
+      'bestSeason': 'April to May / September to November',
+      'funFact': 'Hagia Sophia was the largest cathedral in the world for nearly 1,000 years until Seville Cathedral was completed in 1520.',
+      'weather': {
+        'temp': '26°',
+        'condition': 'Partly Cloudy',
+        'wind': '10 km/h',
+        'humidity': '50%',
+        'hourly': [
+          {'temp': '24°C', 'time': '12:00', 'icon': Icons.cloud_queue_rounded},
+          {'temp': '26°C', 'time': '13:00', 'icon': Icons.cloud_queue_rounded, 'highlight': true},
+          {'temp': '25°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '24°C', 'time': '15:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '23°C', 'time': '16:00', 'icon': Icons.wb_sunny_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '26°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'TUE', 'temp': '27°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '25°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '24°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'FRI', 'temp': '26°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Disneyland',
+      'location': 'California, USA',
+      'displayLocation': 'Anaheim, California, USA',
+      'latitude': 33.8121,
+      'longitude': -117.9190,
+      'isWonder': false,
+      'region': 'North America',
+      'images': [
+        'https://images.unsplash.com/photo-1602002418082-a4443e081dd1?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1545232979-8bf34eb9757b?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'Disneyland Park is the original Disney theme park in Anaheim, California. Opened in 1955, it is the only theme park designed and built to completion under the direct supervision of Walt Disney.',
+      'elevation': '48 m (157 ft)',
+      'bestSeason': 'September to November',
+      'funFact': 'A secret VIP lounge called Club 33 is hidden inside New Orleans Square at Disneyland.',
+      'weather': {
+        'temp': '28°',
+        'condition': 'Sunny',
+        'wind': '8 km/h',
+        'humidity': '45%',
+        'hourly': [
+          {'temp': '26°C', 'time': '12:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '28°C', 'time': '13:00', 'icon': Icons.wb_sunny_rounded, 'highlight': true},
+          {'temp': '29°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '28°C', 'time': '15:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '27°C', 'time': '16:00', 'icon': Icons.wb_sunny_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '28°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'TUE', 'temp': '29°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '30°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '28°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '27°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
     {
       'name': 'Passu Cones',
       'location': 'Hunza Valley, Pakistan',
-      'displayLocation': 'Location here, Hunza Valley, Pakistan',
+      'displayLocation': 'Hunza Valley, Gilgit-Baltistan, Pakistan',
       'latitude': 36.4172,
       'longitude': 74.8892,
+      'isWonder': false,
+      'region': 'Asia',
       'images': [
         'https://images.unsplash.com/photo-1627856013091-fed6e4e30025?w=800&auto=format&fit=crop&q=80',
         'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=800&auto=format&fit=crop&q=80',
@@ -173,20 +334,22 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
           {'temp': '12°C', 'time': '18:00', 'icon': Icons.cloud_queue_rounded},
         ],
         'forecast': [
-          {'day': 'Sep, 13 MON', 'temp': '11°', 'icon': Icons.ac_unit_rounded},
-          {'day': 'Sep, 14 TUE', 'temp': '12°', 'icon': Icons.cloud_queue_rounded},
-          {'day': 'Sep, 15 WED', 'temp': '10°', 'icon': Icons.ac_unit_rounded},
-          {'day': 'Sep, 16 THU', 'temp': '13°', 'icon': Icons.wb_sunny_rounded},
-          {'day': 'Sep, 17 FRI', 'temp': '12°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'MON', 'temp': '11°', 'icon': Icons.ac_unit_rounded},
+          {'day': 'TUE', 'temp': '12°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'WED', 'temp': '10°', 'icon': Icons.ac_unit_rounded},
+          {'day': 'THU', 'temp': '13°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '12°', 'icon': Icons.wb_sunny_rounded},
         ]
       }
     },
     {
       'name': 'Petra',
       'location': 'Maan Governorate, Jordan',
-      'displayLocation': 'Location here, Rawalpindi, Pakistan', // Match exact screenshot string
+      'displayLocation': 'Wadi Musa, Ma\'an Governorate, Jordan',
       'latitude': 30.3285,
       'longitude': 35.4444,
+      'isWonder': true,
+      'region': 'Middle East',
       'images': [
         'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=800&auto=format&fit=crop&q=80',
         'https://images.unsplash.com/photo-1501233360676-ef99f917c1d0?w=800&auto=format&fit=crop&q=80',
@@ -209,20 +372,22 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
           {'temp': '26°C', 'time': '16:00', 'icon': Icons.wb_cloudy_rounded},
         ],
         'forecast': [
-          {'day': 'Sep, 13 MON', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
-          {'day': 'Sep, 14 TUE', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
-          {'day': 'Sep, 15 WED', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
-          {'day': 'Sep, 16 THU', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
-          {'day': 'Sep, 17 FRI', 'temp': '22°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'MON', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
+          {'day': 'TUE', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
+          {'day': 'WED', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
+          {'day': 'THU', 'temp': '21°', 'icon': Icons.thunderstorm_rounded},
+          {'day': 'FRI', 'temp': '22°', 'icon': Icons.wb_sunny_rounded},
         ]
       }
     },
     {
       'name': 'Mount Fuji',
       'location': 'Honshu Island, Japan',
-      'displayLocation': 'Location here, Honshu Island, Japan',
+      'displayLocation': 'Honshu Island, Japan',
       'latitude': 35.3606,
       'longitude': 138.7274,
+      'isWonder': false,
+      'region': 'Asia',
       'images': [
         'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?w=800&auto=format&fit=crop&q=80',
         'https://images.unsplash.com/photo-1509023464722-18d996393ca8?w=800&auto=format&fit=crop&q=80',
@@ -245,20 +410,22 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
           {'temp': '5°C', 'time': '18:00', 'icon': Icons.ac_unit_rounded},
         ],
         'forecast': [
-          {'day': 'Sep, 13 MON', 'temp': '2°', 'icon': Icons.ac_unit_rounded},
-          {'day': 'Sep, 14 TUE', 'temp': '3°', 'icon': Icons.ac_unit_rounded},
-          {'day': 'Sep, 15 WED', 'temp': '1°', 'icon': Icons.ac_unit_rounded},
-          {'day': 'Sep, 16 THU', 'temp': '4°', 'icon': Icons.wb_sunny_rounded},
-          {'day': 'Sep, 17 FRI', 'temp': '3°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'MON', 'temp': '2°', 'icon': Icons.ac_unit_rounded},
+          {'day': 'TUE', 'temp': '3°', 'icon': Icons.ac_unit_rounded},
+          {'day': 'WED', 'temp': '1°', 'icon': Icons.ac_unit_rounded},
+          {'day': 'THU', 'temp': '4°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '3°', 'icon': Icons.wb_sunny_rounded},
         ]
       }
     },
     {
       'name': 'Taj Mahal',
       'location': 'Agra, India',
-      'displayLocation': 'Location here, Agra, India',
+      'displayLocation': 'Agra, Uttar Pradesh, India',
       'latitude': 27.1751,
       'longitude': 78.0421,
+      'isWonder': true,
+      'region': 'Asia',
       'images': [
         'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&auto=format&fit=crop&q=80',
         'https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?w=800&auto=format&fit=crop&q=80',
@@ -281,11 +448,122 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
           {'temp': '29°C', 'time': '18:00', 'icon': Icons.wb_sunny_rounded},
         ],
         'forecast': [
-          {'day': 'Sep, 13 MON', 'temp': '28°', 'icon': Icons.cloud_queue_rounded},
-          {'day': 'Sep, 14 TUE', 'temp': '29°', 'icon': Icons.wb_sunny_rounded},
-          {'day': 'Sep, 15 WED', 'temp': '30°', 'icon': Icons.wb_sunny_rounded},
-          {'day': 'Sep, 16 THU', 'temp': '29°', 'icon': Icons.cloud_queue_rounded},
-          {'day': 'Sep, 17 FRI', 'temp': '31°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'MON', 'temp': '28°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'TUE', 'temp': '29°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '30°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '29°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'FRI', 'temp': '31°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Colosseum',
+      'location': 'Rome, Italy',
+      'displayLocation': 'Piazza del Colosseo, Rome, Italy',
+      'latitude': 41.8902,
+      'longitude': 12.4922,
+      'isWonder': true,
+      'region': 'Europe',
+      'images': [
+        'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'The Colosseum is an oval amphitheatre in the centre of the city of Rome, Italy. Built of travertine limestone, tuff, and brick-faced concrete, it was the largest amphitheatre in the Roman Empire.',
+      'elevation': '48 m (157 ft)',
+      'bestSeason': 'October to April',
+      'funFact': 'The Colosseum could hold an estimated 50,000 to 80,000 spectators, having an average audience of some 65,000.',
+      'weather': {
+        'temp': '24°',
+        'condition': 'Sunny',
+        'wind': '11 km/h',
+        'humidity': '48%',
+        'hourly': [
+          {'temp': '22°C', 'time': '12:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '24°C', 'time': '13:00', 'icon': Icons.wb_sunny_rounded, 'highlight': true},
+          {'temp': '23°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '21°C', 'time': '15:00', 'icon': Icons.cloud_queue_rounded},
+          {'temp': '19°C', 'time': '16:00', 'icon': Icons.cloud_queue_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '24°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'TUE', 'temp': '25°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '23°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'THU', 'temp': '22°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'FRI', 'temp': '24°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Great Wall of China',
+      'location': 'Huairou District, China',
+      'displayLocation': 'Mutianyu, Beijing, China',
+      'latitude': 40.4319,
+      'longitude': 116.5704,
+      'isWonder': true,
+      'region': 'Asia',
+      'images': [
+        'https://images.unsplash.com/photo-1508873696983-2df519f0397e?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1529963183134-61a90db47eaf?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'The Great Wall of China is a series of fortifications that were built across the historical northern borders of ancient Chinese states to protect against various nomadic groups.',
+      'elevation': '1,000 m (3,280 ft)',
+      'bestSeason': 'September to November',
+      'funFact': 'Contrary to popular belief, the Great Wall cannot be seen from space with the naked eye without aid.',
+      'weather': {
+        'temp': '20°',
+        'condition': 'Windy',
+        'wind': '25 km/h',
+        'humidity': '35%',
+        'hourly': [
+          {'temp': '18°C', 'time': '12:00', 'icon': Icons.air_rounded},
+          {'temp': '20°C', 'time': '13:00', 'icon': Icons.air_rounded, 'highlight': true},
+          {'temp': '19°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '17°C', 'time': '15:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '15°C', 'time': '16:00', 'icon': Icons.cloud_queue_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '20°', 'icon': Icons.air_rounded},
+          {'day': 'TUE', 'temp': '21°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '18°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'THU', 'temp': '19°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'FRI', 'temp': '20°', 'icon': Icons.wb_sunny_rounded},
+        ]
+      }
+    },
+    {
+      'name': 'Machu Picchu',
+      'location': 'Cuzco Region, Peru',
+      'displayLocation': 'Urumbamba Valley, Cuzco, Peru',
+      'latitude': -13.1631,
+      'longitude': -72.5450,
+      'isWonder': true,
+      'region': 'South America',
+      'images': [
+        'https://images.unsplash.com/photo-1587595431973-160d0d94adb1?w=800&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800&auto=format&fit=crop&q=80',
+      ],
+      'description': 'Machu Picchu is a 15th-century Inca citadel located in the Eastern Cordillera of southern Peru on a mountain ridge. It is situated in the Cusco Region above the Sacred Valley.',
+      'elevation': '2,430 m (7,970 ft)',
+      'bestSeason': 'May to October',
+      'funFact': 'The stones in Machu Picchu are cut so precisely and fit together so tightly that not even a knife blade can be slid between them.',
+      'weather': {
+        'temp': '18°',
+        'condition': 'Sunny',
+        'wind': '9 km/h',
+        'humidity': '40%',
+        'hourly': [
+          {'temp': '16°C', 'time': '12:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '18°C', 'time': '13:00', 'icon': Icons.wb_sunny_rounded, 'highlight': true},
+          {'temp': '17°C', 'time': '14:00', 'icon': Icons.wb_sunny_rounded},
+          {'temp': '15°C', 'time': '15:00', 'icon': Icons.cloud_queue_rounded},
+          {'temp': '12°C', 'time': '16:00', 'icon': Icons.cloud_queue_rounded},
+        ],
+        'forecast': [
+          {'day': 'MON', 'temp': '18°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'TUE', 'temp': '19°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'WED', 'temp': '17°', 'icon': Icons.wb_sunny_rounded},
+          {'day': 'THU', 'temp': '16°', 'icon': Icons.cloud_queue_rounded},
+          {'day': 'FRI', 'temp': '18°', 'icon': Icons.wb_sunny_rounded},
         ]
       }
     }
@@ -305,6 +583,7 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
   void dispose() {
     _pageController.dispose();
     _infoImageController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -327,10 +606,6 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
         _fetchWeatherForCoordinates(activePlace['latitude'], activePlace['longitude']);
       });
     }
-    
-    // Dynamic AppBar title based on the active tab!
-    // Travel tab -> "Asia", other tabs -> active Destination name (e.g. "Petra", "Passu Cones")
-    final String appBarTitle = activeTab == 3 ? 'Asia' : activePlace['name'];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -340,18 +615,76 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (_isSearching) {
+              setState(() {
+                _isSearching = false;
+                _searchQuery = '';
+                _searchController.clear();
+              });
+            } else if (activeTab != 3) {
+              ref.read(activeTabProvider.notifier).state = 3;
+            } else {
+              Navigator.pop(context);
+            }
+          },
         ),
-        title: Text(
-          appBarTitle,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-            letterSpacing: -0.2,
-          ),
-        ),
+        title: _isSearching
+            ? Container(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  onChanged: (val) {
+                    setState(() {
+                      _searchQuery = val;
+                    });
+                  },
+                  style: const TextStyle(fontSize: 16, color: Color(0xFF1F1F1F)),
+                  decoration: InputDecoration(
+                    hintText: 'Search famous places...',
+                    hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFF9CA3AF), size: 20),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.clear, color: Color(0xFF9CA3AF), size: 16),
+                      onPressed: () {
+                        setState(() {
+                          _searchController.clear();
+                          _searchQuery = '';
+                        });
+                      },
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              )
+            : Text(
+                activeTab == 3 ? 'Famous Places' : activePlace['name'],
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
+                  letterSpacing: -0.2,
+                ),
+              ),
         centerTitle: false,
+        actions: activeTab == 3 && !_isSearching
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.search, color: Colors.black, size: 24),
+                  onPressed: () {
+                    setState(() {
+                      _isSearching = true;
+                    });
+                  },
+                ),
+              ]
+            : null,
       ),
       body: SafeArea(
         child: Column(
@@ -362,7 +695,7 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
             ),
 
             // ── Bottom Navigation Tab Bar ──
-            _buildBottomTabBar(activeTab),
+            if (activeTab != 3) _buildBottomTabBar(activeTab),
           ],
         ),
       ),
@@ -1169,172 +1502,257 @@ class _AsiaScreenState extends ConsumerState<AsiaScreen> {
     );
   }
 
-  // ── TAB 3: TRAVEL VIEW (Default Carousel slider screen requested) ──
+  // ── TAB 3: TRAVEL VIEW (Redesigned list view with category tabs) ──
   Widget _buildTravelTab(Map<String, dynamic> place) {
-    final activePlaceIndex = ref.watch(activePlaceIndexProvider);
+    // Filter list based on selected tab and search query
+    List<Map<String, dynamic>> filteredList = _destinations;
+
+    // 1. Tab filtering
+    if (_selectedListTab == 1) {
+      // Seven Wonders
+      filteredList = filteredList.where((p) => p['isWonder'] == true).toList();
+    } else if (_selectedListTab == 2) {
+      // Regions tab: Filter by selected region pill (if not 'All')
+      if (_selectedRegion != 'All') {
+        filteredList = filteredList.where((p) => p['region'] == _selectedRegion).toList();
+      }
+    }
+
+    // 2. Search query filtering
+    if (_searchQuery.isNotEmpty) {
+      filteredList = filteredList
+          .where((p) =>
+              p['name'].toString().toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              p['location'].toString().toLowerCase().contains(_searchQuery.toLowerCase()))
+          .toList();
+    }
 
     return Column(
       children: [
-        const SizedBox(height: 12),
+        // Tab Selection Bar (All, Seven Wonders, Regions)
+        _buildListTabBar(),
 
-        // Carousel Container (Responsive size)
+        // If Regions is selected, show horizontal filter bar
+        if (_selectedListTab == 2) _buildRegionFilterBar(),
+
+        // List of Cards
         Expanded(
-          flex: 6,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Stack(
-                children: [
-                  PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: (idx) {
-                      ref.read(activePlaceIndexProvider.notifier).state = idx;
-                    },
-                    itemCount: _destinations.length,
-                    itemBuilder: (context, index) {
-                      final item = _destinations[index];
-                      return GestureDetector(
-                        onTap: () {
-                          // Switch to the Information tab (index 0) for this destination!
-                          ref.read(activeTabProvider.notifier).state = 0;
-                        },
-                        child: Image.network(
-                          item['images'][0], // Use first premium image
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Container(
-                              color: const Color(0xFFF3F4F6),
-                              child: const Center(
-                                child: CircularProgressIndicator(color: Color(0xFF1E7E6C)),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: const Color(0xFFE5E7EB),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.image_not_supported_outlined,
-                                size: 64,
-                                color: Colors.grey,
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Shadow gradient overlay
-                  Positioned.fill(
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black45,
-                          ],
-                        ),
+          child: filteredList.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.search_off_rounded, size: 64, color: Colors.grey[300]),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'No famous places found',
+                        style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
                       ),
-                    ),
+                    ],
                   ),
+                )
+              : ListView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: filteredList.length,
+                  itemBuilder: (context, index) {
+                    return _buildPlaceCard(filteredList[index], index);
+                  },
+                ),
+        ),
+      ],
+    );
+  }
 
-                  // Destination Name overlay (bottom-left)
-                  Positioned(
-                    left: 20,
-                    bottom: 20,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          place['name'],
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black45,
-                                offset: Offset(0, 2),
-                                blurRadius: 4,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          place['location'],
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withOpacity(0.8),
-                            fontWeight: FontWeight.w500,
-                            shadows: const [
-                              Shadow(
-                                color: Colors.black45,
-                                offset: Offset(0, 1),
-                                blurRadius: 2,
-                              ),
-                            ],
-                          ),
-                        ),
+  Widget _buildListTabBar() {
+    return Container(
+      color: const Color(0xFFF3F4F6),
+      height: 48,
+      child: Row(
+        children: [
+          _buildListTabItem(0, 'All'),
+          _buildListTabItem(1, 'Seven Wonders'),
+          _buildListTabItem(2, 'Regions'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListTabItem(int index, String title) {
+    final isSelected = _selectedListTab == index;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          setState(() {
+            _selectedListTab = index;
+          });
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Spacer(),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? const Color(0xFF1E7E6C) : const Color(0xFF4B5563),
+              ),
+            ),
+            const Spacer(),
+            if (isSelected)
+              Container(
+                height: 3,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E7E6C),
+                  borderRadius: BorderRadius.circular(1.5),
+                ),
+              )
+            else
+              const SizedBox(height: 3),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegionFilterBar() {
+    final List<String> regions = ['All', 'Asia', 'Europe', 'Middle East', 'North America', 'South America'];
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: regions.length,
+        itemBuilder: (context, idx) {
+          final reg = regions[idx];
+          final isSelected = _selectedRegion == reg;
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                _selectedRegion = reg;
+              });
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: isSelected ? const Color(0xFF1E7E6C) : const Color(0xFFE5E7EB),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                reg,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? Colors.white : const Color(0xFF4B5563),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPlaceCard(Map<String, dynamic> place, int index) {
+    return GestureDetector(
+      onTap: () {
+        // Find index of this place in the main _destinations list
+        final mainIndex = _destinations.indexOf(place);
+        if (mainIndex != -1) {
+          ref.read(activePlaceIndexProvider.notifier).state = mainIndex;
+          ref.read(activeTabProvider.notifier).state = 0; // Go to Information tab
+        }
+      },
+      child: Container(
+        height: 200,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            children: [
+              // Image
+              Positioned.fill(
+                child: Image.network(
+                  place['images'][0],
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      color: const Color(0xFFF3F4F6),
+                      child: const Center(
+                        child: CircularProgressIndicator(color: Color(0xFF1E7E6C)),
+                      ),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: const Color(0xFFE5E7EB),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.image_not_supported_outlined,
+                        size: 48,
+                        color: Colors.grey,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              // Shadow/Gradient Overlay
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.4),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+              // Text Overlay
+              Positioned(
+                left: 18,
+                bottom: 18,
+                child: Text(
+                  place['name'],
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black45,
+                        offset: Offset(0, 1.5),
+                        blurRadius: 3,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-
-        const SizedBox(height: 14),
-
-        // Dots Indicator peeking under the carousel
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_destinations.length, (index) {
-            final isActive = index == activePlaceIndex;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: isActive ? 12 : 8,
-              height: isActive ? 12 : 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isActive ? _primaryColor : const Color(0xFFD1D5DB),
-              ),
-            );
-          }),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Giant Header matching exact placement of mockups
-        Text(
-          place['name'],
-          style: const TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF111111),
-            letterSpacing: -0.4,
-          ),
-        ),
-
-        const SizedBox(height: 24),
-      ],
+      ),
     );
   }
 

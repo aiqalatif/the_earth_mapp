@@ -27,7 +27,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
     zoom: 14.5,
   );
 
-  String _currentAddress = 'Location here, Rawalpindi, Pakistan';
+  String _currentAddress = 'Loading location...';
   final TextEditingController _searchController = TextEditingController();
   final Set<Marker> _markers = {};
 
@@ -41,6 +41,44 @@ class _ParkingScreenState extends State<ParkingScreen> {
         infoWindow: InfoWindow(title: 'Selected Location'),
       ),
     );
+    _loadLiveLocation();
+  }
+
+  void _loadLiveLocation() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final coords = await LocationService.getCurrentLocation();
+      final addr = await _fetchAddress(coords);
+      if (mounted) {
+        setState(() {
+          _currentAddress = addr ?? 'Lat: ${coords.latitude.toStringAsFixed(4)}, Lng: ${coords.longitude.toStringAsFixed(4)}';
+          _markers.clear();
+          _markers.add(
+            Marker(
+              markerId: const MarkerId('current_location'),
+              position: coords,
+              infoWindow: const InfoWindow(title: 'Selected Location'),
+            ),
+          );
+          _isLoading = false;
+        });
+        _mapController?.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: coords, zoom: 14.5),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error loading live location in parking screen: $e');
+      if (mounted) {
+        setState(() {
+          _currentAddress = 'Location Lookup Failed';
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   Future<String?> _fetchAddress(LatLng position) async {

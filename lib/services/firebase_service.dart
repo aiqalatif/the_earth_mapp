@@ -108,4 +108,23 @@ class FirebaseService {
     }
     return null;
   }
+
+  // ────────── THEME MODE ──────────
+
+  /// Save theme mode (true = dark, false = light) to Firestore
+  Future<void> saveThemeMode(bool isDark) async {
+    await _db.collection('settings').doc('theme_mode').set({
+      'isDark': isDark,
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Fetch the saved theme mode from Firestore
+  Future<bool?> getThemeMode() async {
+    final doc = await _db.collection('settings').doc('theme_mode').get();
+    if (doc.exists && doc.data() != null) {
+      return doc.data()!['isDark'] as bool?;
+    }
+    return null;
+  }
 }

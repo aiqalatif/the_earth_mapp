@@ -45,8 +45,8 @@ void _showSelectRouteSheet() {
     zoom: 13.5,
   );
 
-  String _personALocation = 'Location here, Rawalpindi, Pakistan';
-  String _personBLocation = 'Location here, Rawalpindi, Pakistan';
+  String _personALocation = 'Loading location...';
+  String _personBLocation = 'Loading location...';
 
   Set<Marker> _markers = {};
 
@@ -54,6 +54,43 @@ void _showSelectRouteSheet() {
   void initState() {
     super.initState();
     _setMarkers();
+    _loadLiveLocation();
+  }
+
+  void _loadLiveLocation() async {
+    try {
+      final coords = await LocationService.getCurrentLocation();
+      final personBPos = LatLng(coords.latitude + 0.015, coords.longitude + 0.015);
+      if (mounted) {
+        setState(() {
+          _personALocation = 'My Location (Lat: ${coords.latitude.toStringAsFixed(4)}, Lng: ${coords.longitude.toStringAsFixed(4)})';
+          _personBLocation = 'Target Location (Lat: ${personBPos.latitude.toStringAsFixed(4)}, Lng: ${personBPos.longitude.toStringAsFixed(4)})';
+          
+          _markers = {
+            Marker(
+              markerId: const MarkerId('personA'),
+              position: coords,
+              icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+              infoWindow: const InfoWindow(title: 'Person A (You)'),
+            ),
+            Marker(
+              markerId: const MarkerId('personB'),
+              position: personBPos,
+              icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+              infoWindow: const InfoWindow(title: 'Person B'),
+            ),
+          };
+        });
+        
+        _mapController?.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: coords, zoom: 12.5),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error loading live location in meet in middle: $e');
+    }
   }
 
   void _setMarkers() {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math' as math;
 import 'services/firebase_service.dart';
 import 'providers/language_provider.dart';
+import 'providers/theme_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -35,22 +36,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final currentLanguageName = activeLangMap['name']!;
 
+    final isDarkTheme = ref.watch(themeProvider);
+    final scaffoldBg = isDarkTheme ? const Color(0xFF121212) : Colors.white;
+    final appBarBg = isDarkTheme ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDarkTheme ? Colors.white : Colors.black;
+    final backIconColor = isDarkTheme ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white, // Matches exact clean white background from screenshot
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: backIconColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           tr['settings'] ?? 'Settings',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -62,6 +69,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Column(
             children: [
+              // 0. Dark Theme Switch Card
+              _buildSwitchSettingsCard(
+                title: tr['dark_theme'] ?? 'Dark Theme',
+                subtitle: tr['dark_theme_subtitle'] ?? 'Switch between light and dark modes',
+                icon: Icons.dark_mode_rounded,
+                value: isDarkTheme,
+                onChanged: (val) {
+                  ref.read(themeProvider.notifier).setTheme(val);
+                },
+              ),
               // 1. App Language Card
               _buildSettingsCard(
                 title: tr['app_language'] ?? 'App Language',
@@ -150,10 +167,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required IconData fallbackIcon,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final textColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6), // Clean grey card color from screenshot
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -186,18 +208,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111111),
+                          color: textColor,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF6B7280),
+                          color: subColor,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -207,6 +229,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSwitchSettingsCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final textColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: _primaryColor,
+              size: 26,
+            ),
+            const SizedBox(width: 18),
+
+            // Text Stack
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: subColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: _primaryColor,
+            ),
+          ],
         ),
       ),
     );
@@ -227,9 +314,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       {'name': 'Hindi (हिन्दी)', 'flag': '🇮🇳', 'code': 'hi'},
     ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -247,10 +335,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Text(
                         tr['select_app_language'] ?? 'Select App Language',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111111),
+                          color: isDark ? Colors.white : const Color(0xFF111111),
                         ),
                       ),
                     ),
@@ -276,7 +364,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? _primaryColor : const Color(0xFF1F1F1F),
+                                color: isSelected ? _primaryColor : (isDark ? Colors.white70 : const Color(0xFF1F1F1F)),
                               ),
                             ),
                             trailing: isSelected
@@ -322,8 +410,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDlgState) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
               insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: Padding(
@@ -335,10 +424,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Text(
                       tr['how_was_experience'] ?? "How was your experience ? We'd greatly appreciate if you can rate us",
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                        color: isDark ? Colors.white : Colors.black,
                         height: 1.4,
                       ),
                     ),
@@ -467,10 +556,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showPrivacySheet() {
     final tr = ref.read(translationProvider);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -481,7 +571,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           minChildSize: 0.4,
           expand: false,
           builder: (context, scrollController) {
-            return Padding(
+            return Container(
+              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,7 +582,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 50,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        color: isDark ? Colors.grey[700] : Colors.grey[300],
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -499,16 +590,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 18),
                   Text(
                     tr['privacy_policy'] ?? 'Privacy Policy',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111111),
+                      color: isDark ? Colors.white : const Color(0xFF111111),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     tr['privacy_last_updated'] ?? 'Last Updated: May 31, 2026',
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    style: TextStyle(color: isDark ? Colors.white60 : Colors.grey[500], fontSize: 12),
                   ),
                   const SizedBox(height: 14),
                   Expanded(
@@ -521,9 +612,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           '${tr['privacy_use'] ?? '2. How We Use Data\nTelemetric readings from the Level Meter or Altimeter are processed strictly locally on-device and are never transmitted to cloud servers. Location information is fetched dynamically through standard Google Maps services under secure tokens.'}\n\n'
                           '${tr['privacy_security'] ?? '3. Security Safeguards\nWe incorporate advanced encryption pipelines and secure local sandboxing structures. No telemetry logs are persisted after closing application threads.'}\n\n'
                           '${tr['privacy_consent'] ?? '4. Your Consent & Rights\nBy using our satellite cameras, weather overlays, and altimeter telemetry tools, you explicitly agree to our data practices mapped in this sheet. You can toggle off device sensor permissions anytime in system settings.'}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.5,
-                            color: Color(0xFF374151),
+                            color: isDark ? Colors.white70 : const Color(0xFF374151),
                             height: 1.5,
                           ),
                         ),

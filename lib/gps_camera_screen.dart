@@ -1,7 +1,12 @@
 // lib/gps_camera_screen.dart
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:http/http.dart' as http;
+import 'services/location_service.dart';
 
 class GPSCameraScreen extends StatefulWidget {
   const GPSCameraScreen({super.key});
@@ -21,12 +26,16 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
   // Camera flash animation trigger
   double _flashOpacity = 0.0;
 
-  // Selected mock location preset
+  // Selected mock location preset (used as fallback or for simulation Configuration)
   String _selectedCity = 'Rawalpindi';
   double _latitude = 33.5973;
   double _longitude = 73.0679;
   double _altitude = 512.0;
   String _address = 'Rawalpindi, Punjab, Pakistan';
+  
+  // Real camera captured image state
+  XFile? _capturedImage;
+  bool _isLoadingLocation = false;
   
   // Unsplash image preset representing the camera viewfinder backdrop
   final Map<String, String> _cityImages = {
@@ -92,6 +101,68 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
         _updateTime();
       }
     });
+    _loadLiveLocation();
+  }
+
+  void _loadLiveLocation() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingLocation = true;
+      _address = 'Loading current address...';
+    });
+    try {
+      final coords = await LocationService.getCurrentLocation();
+      final lat = coords.latitude;
+      final lng = coords.longitude;
+      
+      final reverseGeocodeUri = Uri.parse('https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&format=json');
+      final elevationUri = Uri.parse('https://api.open-meteo.com/v1/elevation?latitude=$lat&longitude=$lng');
+      final headers = {'User-Agent': 'LiveEarthMap/1.0 (contact@example.com)'};
+
+      final results = await Future.wait([
+        http.get(elevationUri).timeout(const Duration(seconds: 5)),
+        http.get(reverseGeocodeUri, headers: headers).timeout(const Duration(seconds: 5)),
+      ]);
+
+      double? elevation;
+      String? address;
+
+      final elevRes = results[0];
+      if (elevRes.statusCode == 200) {
+        final data = json.decode(elevRes.body);
+        if (data['elevation'] != null && data['elevation'] is List && data['elevation'].isNotEmpty) {
+          elevation = (data['elevation'][0] as num).toDouble();
+        }
+      }
+
+      final geoRes = results[1];
+      if (geoRes.statusCode == 200) {
+        final data = json.decode(geoRes.body);
+        address = data['display_name'] as String?;
+      }
+
+      if (mounted) {
+        setState(() {
+          _latitude = lat;
+          _longitude = lng;
+          if (elevation != null) _altitude = elevation;
+          if (address != null) {
+            _address = address;
+          } else {
+            _address = 'Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}';
+          }
+          _isLoadingLocation = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error fetching location for GPS Camera: $e');
+      if (mounted) {
+        setState(() {
+          _address = 'Rawalpindi, Punjab, Pakistan'; // Fallback
+          _isLoadingLocation = false;
+        });
+      }
+    }
   }
 
   void _updateTime() {
@@ -116,27 +187,47 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
     super.dispose();
   }
 
-  // Trigger flash and photo save simulation
-  void _takePhoto() {
-    setState(() {
-      _flashOpacity = 1.0;
-    });
+  // Trigger actual camera photo capture
+  void _takePhoto() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.rear,
+      );
+      if (image == null) return; // User cancelled
 
-    // Animate flash fading out quickly
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted) {
-        setState(() {
-          _flashOpacity = 0.0;
-        });
-      }
-    });
+      setState(() {
+        _capturedImage = image;
+        _flashOpacity = 1.0;
+      });
 
-    // Show captured overlay dialogue
-    Future.delayed(const Duration(milliseconds: 250), () {
+      // Animate flash fading out quickly
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          setState(() {
+            _flashOpacity = 0.0;
+          });
+        }
+      });
+
+      // Show captured overlay dialogue
+      Future.delayed(const Duration(milliseconds: 250), () {
+        if (mounted) {
+          _showCapturedDialog();
+        }
+      });
+    } catch (e) {
+      debugPrint('Error taking photo: $e');
       if (mounted) {
-        _showCapturedDialog();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to launch camera: $e'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
-    });
+    }
   }
 
   void _showCapturedDialog() {
@@ -207,14 +298,19 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          child: Image.network(
-                            _cityImages[_selectedCity]!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: Colors.grey[200],
-                              child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
-                            ),
-                          ),
+                          child: _capturedImage != null
+                              ? Image.file(
+                                  File(_capturedImage!.path),
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.network(
+                                  _cityImages[_selectedCity]!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => Container(
+                                    color: Colors.grey[200],
+                                    child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                                  ),
+                                ),
                         ),
                         // Watermark Stamp overlay
                         Positioned(
@@ -447,14 +543,19 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                       children: [
                         // Viewfinder background image
                         Positioned.fill(
-                          child: Image.network(
-                            _cityImages[_selectedCity]!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: Colors.grey[200],
-                              child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
-                            ),
-                          ),
+                          child: _capturedImage != null
+                              ? Image.file(
+                                  File(_capturedImage!.path),
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.network(
+                                  _cityImages[_selectedCity]!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => Container(
+                                    color: Colors.grey[200],
+                                    child: const Icon(Icons.broken_image_rounded, color: Colors.grey),
+                                  ),
+                                ),
                         ),
 
                         // Viewfinder focal gridlines
@@ -480,11 +581,21 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
-                                      Icons.location_on,
-                                      color: Color(0xFFE53935),
-                                      size: 18,
-                                    ),
+                                    if (_isLoadingLocation)
+                                      const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.0,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    else
+                                      const Icon(
+                                        Icons.location_on,
+                                        color: Color(0xFFE53935),
+                                        size: 18,
+                                      ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(

@@ -27,7 +27,7 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
   bool _trafficEnabled = false;
 
   bool _voiceGuidanceActive = false;
-  String _currentAddress = 'Location here, Rawalpindi, Pakistan';
+  String _currentAddress = 'Loading location...';
   bool _isLoading = false;
 
   bool _showLocationCard = false;

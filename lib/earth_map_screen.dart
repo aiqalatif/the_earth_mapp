@@ -24,14 +24,49 @@ class _EarthMapScreenState extends State<EarthMapScreen> {
   bool _trafficEnabled = false;
 
   bool _voiceGuidanceActive = false;
-  String _currentAddress = 'Location here, Rawalpindi, Pakistan';
+  String _currentAddress = 'Loading location...';
   bool _isLoading = false;
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLiveLocation();
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _loadLiveLocation() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final coords = await LocationService.getCurrentLocation();
+      final addr = await _fetchAddress(coords);
+      if (mounted) {
+        setState(() {
+          _currentAddress = addr ?? 'Lat: ${coords.latitude.toStringAsFixed(4)}, Lng: ${coords.longitude.toStringAsFixed(4)}';
+          _isLoading = false;
+        });
+        _mapController?.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: coords, zoom: 14.2),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error loading live location in earth map screen: $e');
+      if (mounted) {
+        setState(() {
+          _currentAddress = 'Location Lookup Failed';
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   Future<String?> _fetchAddress(LatLng position) async {

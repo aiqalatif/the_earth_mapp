@@ -2,9 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/theme_provider.dart';
 
 
-class CalculationToolsScreen extends StatelessWidget {
+class CalculationToolsScreen extends ConsumerWidget {
   const CalculationToolsScreen({super.key});
 
   static const List<_ToolItem> _tools = [
@@ -54,9 +55,14 @@ class CalculationToolsScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = ref.watch(themeProvider);
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textColor = isDark ? Colors.white : Colors.black;
+    final backIconColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -66,16 +72,16 @@ class CalculationToolsScreen extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back,
-                        color: Colors.black, size: 22),
+                    icon: Icon(Icons.arrow_back,
+                        color: backIconColor, size: 22),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const Text(
+                  Text(
                     'Calculation Tools',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black,
+                      color: textColor,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -118,6 +124,10 @@ class _ToolCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = ref.watch(themeProvider);
+    final titleColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return GestureDetector(
       onTap: () {
         if (tool.title == 'Check Altitude') {
@@ -150,8 +160,9 @@ class _ToolCard extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
         decoration: BoxDecoration(
-          color: tool.bgColor,
+          color: isDark ? const Color(0xFF1E1E1E) : tool.bgColor,
           borderRadius: BorderRadius.circular(18),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,10 +190,10 @@ class _ToolCard extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               tool.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111111),
+                color: titleColor,
                 height: 1.2,
                 letterSpacing: -0.2,
               ),
@@ -190,9 +201,9 @@ class _ToolCard extends ConsumerWidget {
             const SizedBox(height: 5),
             Text(
               tool.subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF6B7280),
+                color: subColor,
                 height: 1.45,
               ),
             ),

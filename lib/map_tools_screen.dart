@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'providers/language_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/location_service.dart';
 
 class MapToolsScreen extends ConsumerWidget {
@@ -47,23 +48,28 @@ class MapToolsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = ref.watch(translationProvider);
+    final isDark = ref.watch(themeProvider);
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final appBarBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : Colors.black;
+    final backIconColor = isDark ? Colors.white : Colors.black;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: backIconColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           tr['map_tools'] ?? 'Map Tools',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -165,13 +171,19 @@ class _MapToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBgColor = isDark ? const Color(0xFF1E1E1E) : bgColor;
+    final titleColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
         decoration: BoxDecoration(
-          color: bgColor,
+          color: cardBgColor,
           borderRadius: BorderRadius.circular(16),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         ),
         child: Stack(
           children: [
@@ -212,10 +224,10 @@ class _MapToolCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111111),
+                      color: titleColor,
                       height: 1.2,
                     ),
                   ),
@@ -224,9 +236,9 @@ class _MapToolCard extends StatelessWidget {
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF6B7280),
+                      color: subColor,
                       height: 1.3,
                     ),
                   ),

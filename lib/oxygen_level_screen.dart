@@ -1,5 +1,6 @@
 // lib/screens/oxygen_level_screen.dart
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -17,8 +18,10 @@ class OxygenLevelScreen extends StatefulWidget {
 class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
   // Oxygen percentage level (0 to 100)
   double _oxygenLevel = 20.0;
+  double _elevation = 0.0;
   String _currentAddress = 'Loading location...';
   bool _isLoading = false;
+  Timer? _fluctuationTimer;
 
   Future<Map<String, dynamic>?> _fetchElevationAndAddress(LatLng position) async {
     final lat = position.latitude;
@@ -78,7 +81,8 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
               _currentAddress = 'Lat: ${coords.latitude.toStringAsFixed(4)}, Lng: ${coords.longitude.toStringAsFixed(4)}';
             }
 
-            final elevation = data['elevation'] ?? 0.0;
+            final elevation = (data['elevation'] as num?)?.toDouble() ?? 0.0;
+            _elevation = elevation;
             // Calculate O2 percentage using barometric formula:
             // 20.9% O2 at sea level, decreases with altitude.
             // O2% = 20.9 * exp(-elevation / 8000.0)
@@ -86,6 +90,7 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
             _oxygenLevel = o2.clamp(0.0, 100.0);
           } else {
             _currentAddress = 'Lat: ${coords.latitude.toStringAsFixed(4)}, Lng: ${coords.longitude.toStringAsFixed(4)}';
+            _elevation = 0.0;
             _oxygenLevel = 20.9;
           }
           _isLoading = false;
@@ -107,6 +112,25 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
   void initState() {
     super.initState();
     _loadOxygenData();
+    _startFluctuations();
+  }
+
+  @override
+  void dispose() {
+    _fluctuationTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startFluctuations() {
+    _fluctuationTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
+      if (!_isLoading && mounted) {
+        // Tiny random fluctuation between -0.04% and +0.04%
+        final randomChange = (math.Random().nextDouble() - 0.5) * 0.08;
+        setState(() {
+          _oxygenLevel = (_oxygenLevel + randomChange).clamp(0.0, 100.0);
+        });
+      }
+    });
   }
 
   // Height of the vertical slider bar
@@ -296,20 +320,43 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
               const SizedBox(height: 38),
 
               // "Based on your GPS" subtitle
-              const Text(
-                'Based on your GPS',
-                style: TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF111111),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Based on your GPS',
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111111),
+                    ),
+                  ),
+                  if (_elevation > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F4FD),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Altitude: ${_elevation.round()}m',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blueAccent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
 
               const SizedBox(height: 14),
 
               // Large Prominent Percentage Teal Card
               Container(
-                width: 160,
+                width: 170,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E7E6C),
@@ -324,7 +371,7 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    '${_oxygenLevel.round()}%',
+                    '${_oxygenLevel.toStringAsFixed(2)}%',
                     style: const TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
