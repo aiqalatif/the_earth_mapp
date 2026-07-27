@@ -121,22 +121,27 @@ class _TrafficFinderScreenState extends State<TrafficFinderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final searchBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Traffic Finder',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -168,8 +173,9 @@ class _TrafficFinderScreenState extends State<TrafficFinderScreen> {
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: searchBg,
                 borderRadius: BorderRadius.circular(12),
+                border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.08),
@@ -181,6 +187,7 @@ class _TrafficFinderScreenState extends State<TrafficFinderScreen> {
               child: TextField(
                 controller: _searchController,
                 onSubmitted: (_) => _searchLocation(),
+                style: TextStyle(color: textDarkColor),
                 decoration: InputDecoration(
                   hintText: 'Search your location',
                   hintStyle: const TextStyle(color: Colors.grey, fontSize: 15),
@@ -198,14 +205,15 @@ class _TrafficFinderScreenState extends State<TrafficFinderScreen> {
 
           // Loading Indicator overlay
           if (_isLoading)
-            const Positioned(
+            Positioned(
               top: 75,
               left: 0,
               right: 0,
               child: Center(
                 child: Card(
+                  color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
                   elevation: 4,
-                  child: Padding(
+                  child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -276,7 +284,8 @@ class _TrafficFinderScreenState extends State<TrafficFinderScreen> {
             child: Container(
               height: 58,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                border: isDark ? const Border(top: BorderSide(color: Colors.white10, width: 1.0)) : null,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.08),
@@ -306,14 +315,16 @@ class _MapControlBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           shape: BoxShape.circle,
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.12),
@@ -322,7 +333,7 @@ class _MapControlBtn extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(icon, color: const Color(0xFF111111), size: 22),
+        child: Icon(icon, color: isDark ? Colors.white : const Color(0xFF111111), size: 22),
       ),
     );
   }
@@ -335,6 +346,7 @@ class _TrafficLegendBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -349,7 +361,11 @@ class _TrafficLegendBtn extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           item.label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white70 : Colors.grey,
+          ),
         ),
       ],
     );

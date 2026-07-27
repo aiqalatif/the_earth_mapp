@@ -163,14 +163,21 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final pinCircleBg = isDark ? const Color(0xFF3E1F1D) : const Color(0xFFFFF1F0);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () {
             if (_showLocationCard) {
               setState(() {
@@ -182,12 +189,12 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
             }
           },
         ),
-        title: const Text(
+        title: Text(
           'Voice Navigation',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -249,7 +256,7 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: _is3DView ? Colors.white : const Color(0xFF111111),
+                          color: _is3DView ? Colors.white : (isDark ? Colors.white : const Color(0xFF111111)),
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(4),
@@ -259,7 +266,7 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
-                          color: _is3DView ? Colors.white : const Color(0xFF111111),
+                          color: _is3DView ? Colors.white : (isDark ? Colors.white : const Color(0xFF111111)),
                         ),
                       ),
                     ),
@@ -452,28 +459,29 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                         Container(
                           width: 60,
                           height: 60,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
                             shape: BoxShape.circle,
-                            boxShadow: [
+                            border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
+                            boxShadow: const [
                               BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
+                                  color: Colors.black12,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                              color: const Color(0xFF1E7E6C),
+                              size: 32,
+                            ),
                           ),
-                          child: Icon(
-                            _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                            color: const Color(0xFF1E7E6C),
-                            size: 32,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
 
             // ── Listening text overlay ──
             if (_isListening)
@@ -515,12 +523,13 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                 right: 0,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(24),
                     ),
-                    boxShadow: [
+                    border: isDark ? const Border(top: BorderSide(color: Colors.white10, width: 1.0)) : null,
+                    boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
                         blurRadius: 15,
@@ -538,8 +547,8 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                           Container(
                             width: 36,
                             height: 36,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFFFF1F0),
+                            decoration: BoxDecoration(
+                              color: pinCircleBg,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -574,10 +583,10 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                                       )
                                     : Text(
                                         _currentAddress,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF111111),
+                                          color: titleTextColor,
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -586,9 +595,9 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.share_outlined,
-                              color: Color(0xFF111111),
+                              color: titleTextColor,
                               size: 22,
                             ),
                             onPressed: _shareLocation,
@@ -640,14 +649,19 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
     bool isActive = false,
     Color iconColor = const Color(0xFF111111),
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final defaultColor = isActive ? Colors.white : (iconColor == const Color(0xFF111111) && isDark ? Colors.white : iconColor);
+    final controlBg = isActive ? const Color(0xFF1E7E6C) : (isDark ? const Color(0xFF1E1E1E) : Colors.white);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF1E7E6C) : Colors.white,
+          color: controlBg,
           shape: BoxShape.circle,
+          border: (!isActive && isDark) ? Border.all(color: Colors.white10, width: 1.0) : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.12),
@@ -659,7 +673,7 @@ class _VoiceNavigationScreenState extends State<VoiceNavigationScreen> {
         child: Center(
           child: child ?? Icon(
             icon,
-            color: isActive ? Colors.white : iconColor,
+            color: defaultColor,
             size: 22,
           ),
         ),

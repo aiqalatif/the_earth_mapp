@@ -1,0 +1,86 @@
+[
+  {
+    "id": "1",
+    "name": "Tokyo Shibuya Crossing Live",
+    "latitude": 35.6595,
+    "longitude": 139.7004,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://media.w3.org/2010/05/sintel/trailer_hd.mp4",
+    "countryCode": "JP",
+    "countryName": "Japan",
+    "flagEmoji": "🇯🇵",
+    "category": "City View"
+  },
+  {
+    "id": "2",
+    "name": "Paris Eiffel Tower View",
+    "latitude": 48.8584,
+    "longitude": 2.2945,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://media.w3.org/2010/05/bunny/trailer.mp4",
+    "countryCode": "FR",
+    "countryName": "France",
+    "flagEmoji": "🇫🇷",
+    "category": "City View"
+  },
+  {
+    "id": "3",
+    "name": "New York Times Square Live",
+    "latitude": 40.7580,
+    "longitude": -73.9855,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "countryCode": "US",
+    "countryName": "United States",
+    "flagEmoji": "🇺🇸",
+    "category": "Traffic"
+  },
+  {
+    "id": "4",
+    "name": "Cape Town Table Mountain",
+    "latitude": -33.9249,
+    "longitude": 18.4241,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://www.w3schools.com/html/movie.mp4",
+    "countryCode": "ZA",
+    "countryName": "South Africa",
+    "flagEmoji": "🇿🇦",
+    "category": "Beaches"
+  },
+  {
+    "id": "5",
+    "name": "Copenhagen Nyhavn Harbour",
+    "latitude": 55.6799,
+    "longitude": 12.5913,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
+    "countryCode": "DK",
+    "countryName": "Denmark",
+    "flagEmoji": "🇩🇰",
+    "category": "European Street"
+  },
+  {
+    "id": "6",
+    "name": "Berlin Brandenburg Gate",
+    "latitude": 52.5163,
+    "longitude": 13.3777,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+    "countryCode": "DE",
+    "countryName": "Germany",
+    "flagEmoji": "🇩🇪",
+    "category": "European Street"
+  },
+  {
+    "id": "7",
+    "name": "Earth Orbit Satellite Stream",
+    "latitude": 0.0,
+    "longitude": 0.0,
+    "fallbackImageUrl": "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&auto=format&fit=crop&q=80",
+    "videoUrl": "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
+    "countryCode": "US",
+    "countryName": "NASA / Space",
+    "flagEmoji": "🌐",
+    "category": "Space"
+  }
+]

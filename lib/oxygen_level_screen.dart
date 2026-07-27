@@ -168,33 +168,40 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final sliderBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final badgeBg = isDark ? const Color(0xFF1E3547) : const Color(0xFFE8F4FD);
+
     // Normalizing the slider height fill
     double fillHeight = (_oxygenLevel / 100.0) * _sliderHeight;
     double arrowYOffset = _sliderHeight - fillHeight - 8.0; // center arrow slightly
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Oxygen Level',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.black, size: 26),
+            icon: Icon(Icons.refresh_rounded, color: textDarkColor, size: 26),
             onPressed: () {
               if (!_isLoading) {
                 _loadOxygenData();
@@ -244,7 +251,7 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
                     height: _sliderHeight + 10,
                     width: 20,
                     child: CustomPaint(
-                      painter: _RulerTicksPainter(),
+                      painter: _RulerTicksPainter(isDark: isDark),
                     ),
                   ),
 
@@ -264,7 +271,7 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
                           width: 26,
                           height: _sliderHeight,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: sliderBg,
                             borderRadius: BorderRadius.circular(13),
                             border: Border.all(
                               color: Colors.grey.withOpacity(0.08),
@@ -323,12 +330,12 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Based on your GPS',
                     style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111111),
+                      color: titleTextColor,
                     ),
                   ),
                   if (_elevation > 0) ...[
@@ -336,7 +343,7 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F4FD),
+                        color: badgeBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -396,27 +403,31 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
 
   // Ruler labels widget helper
   Widget _buildRulerLabel(String label) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF374151),
+        color: isDark ? Colors.white70 : const Color(0xFF374151),
       ),
     );
   }
 
   // GPS Location card helper
   Widget _buildGPSLocationCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB);
+    final titleTextColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
+    final valueTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final shareIconColor = isDark ? Colors.white : const Color(0xFF111111);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.grey.withOpacity(0.08),
-          width: 1,
-        ),
+        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
       ),
       child: Row(
         children: [
@@ -435,11 +446,11 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Location',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF9CA3AF),
+                    color: titleTextColor,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -456,10 +467,10 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
                       )
                     : Text(
                         _currentAddress,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF111111),
+                          color: valueTextColor,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -472,9 +483,10 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
               'assets/share-2.png',
               width: 20,
               height: 20,
-              errorBuilder: (_, __, ___) => const Icon(
+              color: shareIconColor,
+              errorBuilder: (_, __, ___) => Icon(
                 Icons.share_outlined,
-                color: Color(0xFF111111),
+                color: shareIconColor,
                 size: 22,
               ),
             ),
@@ -488,10 +500,13 @@ class _OxygenLevelScreenState extends State<OxygenLevelScreen> {
 
 // ── Custom Painter drawing Ruler Scale Tick Lines ──
 class _RulerTicksPainter extends CustomPainter {
+  final bool isDark;
+  _RulerTicksPainter({required this.isDark});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.grey.withOpacity(0.4)
+      ..color = isDark ? Colors.white30 : Colors.grey.withOpacity(0.4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 

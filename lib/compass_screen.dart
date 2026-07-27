@@ -122,29 +122,39 @@ class _CompassScreenState extends State<CompassScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final dialBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB);
+    final statsBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final statsTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+    final dialogBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Compass',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.explore_outlined, color: Colors.black, size: 26),
+            icon: Icon(Icons.explore_outlined, color: textDarkColor, size: 26),
             onPressed: _triggerCalibration,
           ),
           const SizedBox(width: 8),
@@ -165,10 +175,10 @@ class _CompassScreenState extends State<CompassScreen> {
                     children: [
                       Text(
                         '$_headingDegrees°',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 64,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF111111),
+                          color: titleTextColor,
                           height: 1.0,
                           letterSpacing: -1.0,
                         ),
@@ -213,7 +223,8 @@ class _CompassScreenState extends State<CompassScreen> {
                       height: 270,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFF9FAFB),
+                        color: dialBg,
+                        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.06),
@@ -232,7 +243,7 @@ class _CompassScreenState extends State<CompassScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFE5E7EB),
+                                color: isDark ? Colors.white10 : const Color(0xFFE5E7EB),
                                 width: 2.0,
                               ),
                             ),
@@ -243,7 +254,7 @@ class _CompassScreenState extends State<CompassScreen> {
                             angle: -_headingRadians,
                             child: CustomPaint(
                               size: const Size(240, 240),
-                              painter: _CompassDialPainter(),
+                              painter: _CompassDialPainter(isDark: isDark),
                             ),
                           ),
 
@@ -263,8 +274,9 @@ class _CompassScreenState extends State<CompassScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
+                      color: statsBg,
                       borderRadius: BorderRadius.circular(20),
+                      border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -284,10 +296,10 @@ class _CompassScreenState extends State<CompassScreen> {
                             const SizedBox(height: 4),
                             Text(
                               '${_latitude.abs().toStringAsFixed(4)}° ${_latitude >= 0 ? 'N' : 'S'}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF111111),
+                                color: statsTextColor,
                               ),
                             ),
                           ],
@@ -307,10 +319,10 @@ class _CompassScreenState extends State<CompassScreen> {
                             const SizedBox(height: 4),
                             Text(
                               '${_longitude.abs().toStringAsFixed(4)}° ${_longitude >= 0 ? 'E' : 'W'}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF111111),
+                                color: statsTextColor,
                               ),
                             ),
                           ],
@@ -343,11 +355,11 @@ class _CompassScreenState extends State<CompassScreen> {
                   ),
 
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Rotate the dial or your device to orient',
                     style: TextStyle(
                       fontSize: 14.5,
-                      color: Color(0xFF6B7280),
+                      color: subtitleColor,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -368,8 +380,9 @@ class _CompassScreenState extends State<CompassScreen> {
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: dialogBg,
                       borderRadius: BorderRadius.circular(20),
+                      border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
@@ -382,21 +395,21 @@ class _CompassScreenState extends State<CompassScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Calibrate Compass',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111111),
+                            color: textDarkColor,
                             letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Rotate your device in a figure-8 motion as shown below to recalibrate the magnetometer sensor.',
                           style: TextStyle(
                             fontSize: 14.5,
-                            color: Color(0xFF6B7280),
+                            color: subtitleColor,
                             height: 1.45,
                             fontWeight: FontWeight.w400,
                           ),
@@ -420,7 +433,7 @@ class _CompassScreenState extends State<CompassScreen> {
                                 });
                               },
                               style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFF6B7280),
+                                foregroundColor: subtitleColor,
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               ),
                               child: const Text(
@@ -487,6 +500,9 @@ class _CompassScreenState extends State<CompassScreen> {
 }
 
 class _CompassDialPainter extends CustomPainter {
+  final bool isDark;
+  _CompassDialPainter({required this.isDark});
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -521,11 +537,13 @@ class _CompassDialPainter extends CustomPainter {
       canvas.restore();
     }
 
+    final Color textColor = isDark ? Colors.white70 : const Color(0xFF111111);
+
     // Draw Cardinal points
     drawText('N', 0, const Color(0xFFD32F2F), 19, true);
-    drawText('E', 90, const Color(0xFF111111), 16, false);
+    drawText('E', 90, textColor, 16, false);
     drawText('S', 180, const Color(0xFF1E7E6C), 16, false);
-    drawText('W', 270, const Color(0xFF111111), 16, false);
+    drawText('W', 270, textColor, 16, false);
 
     // Draw Ordinals
     drawText('NE', 45, const Color(0xFF9CA3AF), 11, false);
@@ -535,7 +553,7 @@ class _CompassDialPainter extends CustomPainter {
 
     // Draw Dial ticks (Every 30 degrees)
     final tickPaint = Paint()
-      ..color = const Color(0xFFD1D5DB)
+      ..color = isDark ? Colors.white24 : const Color(0xFFD1D5DB)
       ..strokeWidth = 1.5;
 
     for (int i = 0; i < 12; i++) {

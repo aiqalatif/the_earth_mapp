@@ -132,10 +132,11 @@ class LocationWebcamService {
 
   /// Returns the master camera list sorted by proximity to the given userLocation.
   /// Each camera map returned will contain a 'distance' key (double, representing km).
-  static List<Map<String, dynamic>> getNearbyCameras(LatLng userLocation) {
-    final List<Map<String, dynamic>> camerasWithDistance = _masterCameras.map((camera) {
-      final double lat = camera['latitude'] as double;
-      final double lng = camera['longitude'] as double;
+  static List<Map<String, dynamic>> getNearbyCameras(LatLng userLocation, [List<Map<String, dynamic>>? customList]) {
+    final listToUse = customList ?? _masterCameras;
+    final List<Map<String, dynamic>> camerasWithDistance = listToUse.map((camera) {
+      final double lat = (camera['latitude'] as num?)?.toDouble() ?? 0.0;
+      final double lng = (camera['longitude'] as num?)?.toDouble() ?? 0.0;
       
       // Calculate distance (for Earth Orbit ID 7, we skip or set arbitrary since it's space)
       double distance = 0.0;

@@ -275,22 +275,30 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF111111);
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+    final addressColor = isDark ? Colors.white70 : const Color(0xFF555555);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF111111)),
+          icon: Icon(Icons.arrow_back, color: textDarkColor),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Altitude Finder',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF111111),
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -322,8 +330,9 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
               child: Container(
                 height: 52,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(12),
+                  border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
@@ -335,25 +344,25 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, color: Color(0xFF6B7280), size: 24),
+                    Icon(Icons.search, color: subtitleColor, size: 24),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
                         controller: _searchController,
                         onSubmitted: (_) => _searchLocation(),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'Search your location',
                           hintStyle: TextStyle(
-                            color: Color(0xFF9CA3AF),
+                            color: subtitleColor,
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
                           ),
                           border: InputBorder.none,
                           isDense: true,
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
-                          color: Color(0xFF111111),
+                          color: titleTextColor,
                         ),
                       ),
                     ),
@@ -380,12 +389,12 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                   _mapControlBtn(
                     Container(
                       alignment: Alignment.center,
-                      child: const Text(
+                      child: Text(
                         '3D',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF111111),
+                          color: textDarkColor,
                         ),
                       ),
                     ),
@@ -411,7 +420,7 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                       size: 20,
                       color: _currentMapType == MapType.satellite
                           ? const Color(0xFF1E8278)
-                          : const Color(0xFF111111),
+                          : textDarkColor,
                     ),
                     onTap: _toggleMapType,
                   ),
@@ -422,7 +431,7 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                       size: 20,
                       color: _trafficEnabled
                           ? const Color(0xFF1E8278)
-                          : const Color(0xFF111111),
+                          : textDarkColor,
                     ),
                     onTap: _toggleTraffic,
                   ),
@@ -437,21 +446,21 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
               child: Column(
                 children: [
                   _mapControlBtn(
-                    const Icon(Icons.add, size: 22, color: Color(0xFF111111)),
+                    Icon(Icons.add, size: 22, color: textDarkColor),
                     onTap: () {
                       _mapController?.animateCamera(CameraUpdate.zoomIn());
                     },
                   ),
                   const SizedBox(height: 10),
                   _mapControlBtn(
-                    const Icon(Icons.remove, size: 22, color: Color(0xFF111111)),
+                    Icon(Icons.remove, size: 22, color: textDarkColor),
                     onTap: () {
                       _mapController?.animateCamera(CameraUpdate.zoomOut());
                     },
                   ),
                   const SizedBox(height: 10),
                    _mapControlBtn(
-                    const Icon(Icons.my_location, size: 20, color: Color(0xFF111111)),
+                    Icon(Icons.my_location, size: 20, color: textDarkColor),
                     onTap: () async {
                       if (_isLoading) return;
                       setState(() {
@@ -459,7 +468,6 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                       });
                       try {
                         final coords = await LocationService.getCurrentLocation();
-                        // Re-enable loading for _onMapTapped since we reset it here to allow calling
                         setState(() {
                           _isLoading = false;
                         });
@@ -485,10 +493,11 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
               left: 0,
               right: 0,
               child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  boxShadow: [
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  border: isDark ? const Border(top: BorderSide(color: Colors.white10, width: 1.0)) : null,
+                  boxShadow: const [
                     BoxShadow(
                       color: Colors.black12,
                       blurRadius: 16,
@@ -501,11 +510,11 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Altitude',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF9CA3AF),
+                        color: subtitleColor,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -513,7 +522,7 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.filter_hdr, // Mountain icon matching terrain
+                          Icons.filter_hdr,
                           color: Color(0xFF1E8278),
                           size: 26,
                         ),
@@ -530,10 +539,10 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                         else
                           Text(
                             '${_currentAltitude.toStringAsFixed(2)} m',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF111111),
+                              color: titleTextColor,
                               letterSpacing: -0.5,
                             ),
                           ),
@@ -550,21 +559,21 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _isLoading
-                              ? const Text(
+                              ? Text(
                                   'Fetching location...',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF888888),
+                                    color: subtitleColor,
                                     fontStyle: FontStyle.italic,
                                   ),
                                 )
                               : Text(
                                   _currentAddress,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF555555),
+                                    color: addressColor,
                                     height: 1.4,
                                   ),
                                 ),
@@ -582,14 +591,16 @@ class _AltitudeScreenState extends State<AltitudeScreen> {
   }
 
   Widget _mapControlBtn(Widget child, {required VoidCallback onTap}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           shape: BoxShape.circle,
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.12),

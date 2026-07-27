@@ -166,23 +166,31 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final instructionColor = isDark ? Colors.white70 : const Color(0xFF1F2937);
+    final tagUnselectedBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final tagSelectedBg = isDark ? const Color(0xFF2C2C2C) : Colors.white;
+    final feedbackBoxBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           tr['feedback'] ?? 'Feedback',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -208,10 +216,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         // Subtitle Instruction Text
                         Text(
                           tr['tell_us_problem'] ?? 'Tell us about the problem you encountered and we will try our best to solve it',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             height: 1.45,
-                            color: Color(0xFF1F2937),
+                            color: instructionColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -244,17 +252,17 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? Colors.white : const Color(0xFFF3F4F6),
+                                  color: isSelected ? tagSelectedBg : tagUnselectedBg,
                                   borderRadius: BorderRadius.circular(10),
                                   border: isSelected
                                       ? Border.all(color: _primaryColor, width: 1.8)
-                                      : null,
+                                      : (isDark ? Border.all(color: Colors.white10, width: 1.0) : null),
                                 ),
                                 child: Text(
                                   displayTag,
                                   style: TextStyle(
                                     fontSize: 14.5,
-                                    color: const Color(0xFF111111),
+                                    color: titleTextColor,
                                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                                   ),
                                 ),
@@ -267,16 +275,17 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         // Text Feedback Box Container
                         Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: feedbackBoxBg,
                             borderRadius: BorderRadius.circular(12),
+                            border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           child: TextField(
                             controller: _feedbackController,
                             maxLines: 8,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15.5,
-                              color: Color(0xFF111111),
+                              color: titleTextColor,
                             ),
                             decoration: InputDecoration(
                               hintText: tr['tell_feedback_here'] ?? 'Tell us your feedback here',

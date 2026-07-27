@@ -58,6 +58,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ? ''
           : homeLoc,
     );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subTextColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
+    final inputBg = isDark ? const Color(0xFF2C2C2C) : Colors.white;
+    final inputBorder = isDark ? Colors.white10 : const Color(0xFFE5E7EB);
+    final tagBg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6);
+    final tagTextUnselected = isDark ? Colors.white70 : const Color(0xFF374151);
 
     showDialog(
       context: context,
@@ -65,7 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: dialogBg,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -77,26 +85,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   children: [
                     Text(
                       tr['update_place_name'] ?? 'Update Place Name',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF111111),
+                        color: titleTextColor,
                         letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       tr['enter_location_suggestion'] ?? 'Enter location name or select a suggestion',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF9CA3AF),
+                        color: subTextColor,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                        color: inputBg,
+                        border: Border.all(color: inputBorder),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: TextField(
@@ -106,20 +115,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           contentPadding:
                               EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF111111),
+                          color: titleTextColor,
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       tr['suggestions'] ?? 'Suggestions',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF6B7280),
+                        color: subTextColor,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -145,7 +154,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3F4F6),
+                              color: tagBg,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: isSelectedCity
@@ -161,7 +170,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 fontWeight: FontWeight.w500,
                                 color: isSelectedCity
                                     ? const Color(0xFF1A7A68)
-                                    : const Color(0xFF374151),
+                                    : tagTextUnselected,
                               ),
                             ),
                           ),
@@ -175,7 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         TextButton(
                           onPressed: () => Navigator.pop(context),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF6B7280),
+                            foregroundColor: isDark ? Colors.white70 : const Color(0xFF6B7280),
                           ),
                           child: Text(
                             tr['cancel'] ?? 'Cancel',
@@ -268,6 +277,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBgColor = isDark ? const Color(0xFF121212) : const Color(0xFFF5F6FA);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0E2A),
@@ -367,9 +378,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         // ── White content sheet ──
                         Container(
                           width: double.infinity,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF5F6FA),
-                            borderRadius: BorderRadius.vertical(
+                          decoration: BoxDecoration(
+                            color: sheetBgColor,
+                            borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(24),
                             ),
                           ),
@@ -383,7 +394,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 context,
                                 tr['map_tools'] ?? 'Map Tools',
                                 onTap: () => Navigator.pushNamed(
-                            context, '/map_tools'),
+                                    context, '/map_tools'),
                               ),
                               const SizedBox(height: 12),
                               Padding(
@@ -400,7 +411,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         iconAsset: 'assets/image 21.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/earth_map'),
-
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -556,6 +566,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget _buildHomeLocationCard(Map<String, String> tr) {
     final homeLoc = ref.watch(homeLocationProvider);
     final bool isEmpty = homeLoc == 'Add Home Location';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
+
     return GestureDetector(
       onTap: () {
         if (isEmpty) {
@@ -571,8 +586,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.07),
@@ -603,9 +619,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 children: [
                   Text(
                     tr['home'] ?? 'Home',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF9CA3AF),
+                      color: subtitleColor,
                       fontWeight: FontWeight.w400,
                       letterSpacing: 0.3,
                     ),
@@ -618,7 +634,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       fontWeight: FontWeight.w600,
                       color: isEmpty
                           ? const Color(0xFF6B7280)
-                          : const Color(0xFF111111),
+                          : titleColor,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -721,6 +737,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     String title, {
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : const Color(0xFF374151);
+    final chevronColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -728,10 +748,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF374151),
+              color: titleColor,
               letterSpacing: -0.1,
             ),
           ),
@@ -741,10 +761,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               'assets/chevron-right.png',
               width: 20,
               height: 20,
-              color: const Color(0xFF6B7280),
-              errorBuilder: (_, __, ___) => const Icon(
+              color: chevronColor,
+              errorBuilder: (_, __, ___) => Icon(
                 Icons.chevron_right,
-                color: Color(0xFF6B7280),
+                color: chevronColor,
                 size: 22,
               ),
             ),
@@ -773,14 +793,20 @@ class _ToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : bgColor;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 160,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: bgColor,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         ),
         child: Stack(
           children: [
@@ -822,10 +848,10 @@ class _ToolCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111111),
+                      color: titleTextColor,
                       height: 1.2,
                     ),
                   ),
@@ -834,9 +860,9 @@ class _ToolCard extends StatelessWidget {
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF6B7280),
+                      color: subtitleColor,
                       height: 1.35,
                     ),
                   ),

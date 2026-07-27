@@ -283,24 +283,34 @@ class _LiveWeatherScreenState extends State<LiveWeatherScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB);
+    final borderCardColor = isDark ? Colors.white10 : const Color(0xFFF3F4F6);
+    final searchBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final chipBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final weekdayTextColor = isDark ? Colors.white70 : const Color(0xFF374151);
+
     final weather = _liveWeatherData;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Live Weather',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -319,14 +329,17 @@ class _LiveWeatherScreenState extends State<LiveWeatherScreen> {
               Container(
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: searchBg,
                   borderRadius: BorderRadius.circular(16),
+                  border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                 ),
                 child: TextField(
                   controller: _searchController,
                   onSubmitted: (_) => _searchCity(),
+                  style: TextStyle(color: textDarkColor),
                   decoration: InputDecoration(
                     hintText: 'Search city...',
+                    hintStyle: const TextStyle(color: Colors.grey),
                     border: InputBorder.none,
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
                     suffixIcon: IconButton(
@@ -367,15 +380,16 @@ class _LiveWeatherScreenState extends State<LiveWeatherScreen> {
                         margin: const EdgeInsets.only(right: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF1E7E6C) : const Color(0xFFF3F4F6),
+                          color: isSelected ? const Color(0xFF1E7E6C) : chipBg,
                           borderRadius: BorderRadius.circular(20),
+                          border: (!isSelected && isDark) ? Border.all(color: Colors.white10, width: 1.0) : null,
                         ),
                         child: Text(
                           city,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : const Color(0xFF4B5563),
+                            color: isSelected ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF4B5563)),
                           ),
                         ),
                       ),
@@ -407,9 +421,9 @@ class _LiveWeatherScreenState extends State<LiveWeatherScreen> {
                         Text(
                           _errorMessage!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
-                            color: Color(0xFF374151),
+                            color: isDark ? Colors.white70 : const Color(0xFF374151),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -420,283 +434,283 @@ class _LiveWeatherScreenState extends State<LiveWeatherScreen> {
               else if (weather != null) ...[
                 // ── Weather Card precisely matching aesthetic specs ──
                 Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFF3F4F6)),
-                ),
-                child: Row(
-                  children: [
-                    // Cute Smiling Sun/Cloud Face Stack
-                    Expanded(
-                      flex: 4,
-                      child: Center(
-                        child: SizedBox(
-                          width: 120,
-                          height: 120,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Positioned(
-                                top: 5,
-                                left: 15,
-                                child: Container(
-                                  width: 72,
-                                  height: 72,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: RadialGradient(
-                                      colors: [Color(0xFFFFD54F), Color(0xFFFFB300)],
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: borderCardColor),
+                  ),
+                  child: Row(
+                    children: [
+                      // Cute Smiling Sun/Cloud Face Stack
+                      Expanded(
+                        flex: 4,
+                        child: Center(
+                          child: SizedBox(
+                            width: 120,
+                            height: 120,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned(
+                                  top: 5,
+                                  left: 15,
+                                  child: Container(
+                                    width: 72,
+                                    height: 72,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: RadialGradient(
+                                        colors: [Color(0xFFFFD54F), Color(0xFFFFB300)],
+                                      ),
                                     ),
-                                  ),
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      Positioned(
-                                        top: 30,
-                                        left: 22,
-                                        child: Container(
-                                          width: 4,
-                                          height: 4,
-                                          decoration: const BoxDecoration(color: Color(0xFF5D4037), shape: BoxShape.circle),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 30,
-                                        right: 22,
-                                        child: Container(
-                                          width: 4,
-                                          height: 4,
-                                          decoration: const BoxDecoration(color: Color(0xFF5D4037), shape: BoxShape.circle),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 40,
-                                        child: Container(
-                                          width: 10,
-                                          height: 5,
-                                          decoration: const BoxDecoration(
-                                            color: Color(0xFF5D4037),
-                                            borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)),
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Positioned(
+                                          top: 30,
+                                          left: 22,
+                                          child: Container(
+                                            width: 4,
+                                            height: 4,
+                                            decoration: const BoxDecoration(color: Color(0xFF5D4037), shape: BoxShape.circle),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                        Positioned(
+                                          top: 30,
+                                          right: 22,
+                                          child: Container(
+                                            width: 4,
+                                            height: 4,
+                                            decoration: const BoxDecoration(color: Color(0xFF5D4037), shape: BoxShape.circle),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          top: 40,
+                                          child: Container(
+                                            width: 10,
+                                            height: 5,
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFF5D4037),
+                                              borderRadius: BorderRadius.vertical(bottom: Radius.circular(5)),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Positioned(
-                                bottom: 10,
-                                left: 25,
-                                child: Container(
-                                  width: 80,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6),
-                                    ],
+                                Positioned(
+                                  bottom: 10,
+                                  left: 25,
+                                  child: Container(
+                                    width: 80,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: [
+                                        BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
 
-                    const SizedBox(width: 12),
+                      const SizedBox(width: 12),
 
-                    // Temperature and metrics column
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            weather['city'],
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111111),
+                      // Temperature and metrics column
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              weather['city'],
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: titleTextColor,
+                              ),
                             ),
-                          ),
-                          Text(
-                            weather['country'],
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.grey,
+                            Text(
+                              weather['country'],
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            weather['temp'],
-                            style: const TextStyle(
-                              fontSize: 54,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF111111),
-                              height: 1.1,
+                            const SizedBox(height: 8),
+                            Text(
+                              weather['temp'],
+                              style: TextStyle(
+                                fontSize: 54,
+                                fontWeight: FontWeight.w900,
+                                color: titleTextColor,
+                                height: 1.1,
+                              ),
                             ),
-                          ),
-                          Text(
-                            weather['condition'],
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E7E6C),
+                            Text(
+                              weather['condition'],
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E7E6C),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              const Icon(Icons.air_rounded, color: Colors.grey, size: 16),
-                              const SizedBox(width: 4),
-                              Text(weather['wind'], style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                              const Spacer(),
-                              const Icon(Icons.water_drop_outlined, color: Colors.grey, size: 16),
-                              const SizedBox(width: 4),
-                              Text(weather['humidity'], style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // ── Today Hourly Forecast ──
-              const Text(
-                'Hourly Forecast',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111111),
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              SizedBox(
-                height: 110,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: (weather['hourly'] as List).length,
-                  itemBuilder: (context, idx) {
-                    final hr = weather['hourly'][idx];
-                    final bool isHighlight = hr['highlight'] == true;
-
-                    return Container(
-                      margin: const EdgeInsets.only(right: 12),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      width: 72,
-                      decoration: BoxDecoration(
-                        color: isHighlight ? const Color(0xFFF3F4F6) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isHighlight ? Colors.transparent : const Color(0xFFF3F4F6),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                const Icon(Icons.air_rounded, color: Colors.grey, size: 16),
+                                const SizedBox(width: 4),
+                                Text(weather['wind'], style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: textDarkColor)),
+                                const Spacer(),
+                                const Icon(Icons.water_drop_outlined, color: Colors.grey, size: 16),
+                                const SizedBox(width: 4),
+                                Text(weather['humidity'], style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: textDarkColor)),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      child: Column(
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // ── Today Hourly Forecast ──
+                Text(
+                  'Hourly Forecast',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: titleTextColor,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                SizedBox(
+                  height: 110,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: (weather['hourly'] as List).length,
+                    itemBuilder: (context, idx) {
+                      final hr = weather['hourly'][idx];
+                      final bool isHighlight = hr['highlight'] == true;
+
+                      return Container(
+                        margin: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        width: 72,
+                        decoration: BoxDecoration(
+                          color: isHighlight ? (isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6)) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isHighlight ? Colors.transparent : borderCardColor,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              hr['temp'],
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: titleTextColor,
+                              ),
+                            ),
+                            Icon(
+                              hr['icon'] as IconData,
+                              color: Colors.amber[700],
+                              size: 20,
+                            ),
+                            Text(
+                              hr['time'],
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // ── Next 7 Days ──
+                Text(
+                  'Next 7 days',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: titleTextColor,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                Column(
+                  children: (weather['forecast'] as List).map<Widget>((fc) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            hr['temp'],
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF111111),
+                          Expanded(
+                            flex: 4,
+                            child: Text(
+                              fc['day'],
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: weekdayTextColor,
+                              ),
                             ),
                           ),
-                          Icon(
-                            hr['icon'] as IconData,
-                            color: Colors.amber[700],
-                            size: 20,
+                          Expanded(
+                            flex: 3,
+                            child: Center(
+                              child: Icon(
+                                fc['icon'] as IconData,
+                                color: Colors.blueAccent,
+                                size: 22,
+                              ),
+                            ),
                           ),
-                          Text(
-                            hr['time'],
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            flex: 2,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                fc['temp'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: titleTextColor,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     );
-                  },
+                  }).toList(),
                 ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // ── Next 7 Days ──
-              const Text(
-                'Next 7 days',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111111),
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              Column(
-                children: (weather['forecast'] as List).map<Widget>((fc) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          flex: 4,
-                          child: Text(
-                            fc['day'],
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF374151),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: Center(
-                            child: Icon(
-                              fc['icon'] as IconData,
-                              color: Colors.blueAccent,
-                              size: 22,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              fc['temp'],
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF111111),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
               ],
             ],
           ),

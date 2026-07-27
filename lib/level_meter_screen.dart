@@ -72,26 +72,35 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+    final dialogBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final dialBg = isDark ? const Color(0xFF1E1E1E) : _mintBgColor;
+    final borderGridColor = isDark ? Colors.white10 : const Color(0xFF00796B).withOpacity(0.12);
+
     // Exact screenshot styling: vibrant bright green for "High Accuracy"
     final statusColor = _greenRingColor;
     const statusText = 'High Accuracy';
 
     return Scaffold(
-      backgroundColor: Colors.white, // Pure white background from screenshot
+      backgroundColor: scaffoldBg, // Pure white background from screenshot
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Level Meter',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -99,9 +108,9 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
         actions: [
           // Eye/Target Outline Icon from top-right of screenshot
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.remove_red_eye_outlined,
-              color: Colors.black,
+              color: textDarkColor,
               size: 26,
             ),
             onPressed: () {
@@ -146,8 +155,9 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                       width: 250,
                       height: 250,
                       decoration: BoxDecoration(
-                        color: _mintBgColor,
+                        color: dialBg,
                         shape: BoxShape.circle,
+                        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.04),
@@ -175,7 +185,7 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFF00796B).withOpacity(0.12),
+                                color: borderGridColor,
                                 width: 1.5,
                               ),
                             ),
@@ -244,11 +254,11 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Place horizontally to adjust the level',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Color(0xFF111111),
+                      color: titleTextColor,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -263,7 +273,7 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                         child: _AxisCard(
                           label: 'X axis',
                           value: _xAxisDegrees,
-                          icon: const Icon(Icons.swap_horiz_rounded, color: Color(0xFF1F1F1F), size: 26),
+                          icon: Icon(Icons.swap_horiz_rounded, color: isDark ? Colors.white70 : const Color(0xFF1F1F1F), size: 26),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -272,7 +282,7 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                         child: _AxisCard(
                           label: 'Y axis',
                           value: _yAxisDegrees,
-                          icon: const Icon(Icons.swap_vert_rounded, color: Color(0xFF1F1F1F), size: 26),
+                          icon: Icon(Icons.swap_vert_rounded, color: isDark ? Colors.white70 : const Color(0xFF1F1F1F), size: 26),
                         ),
                       ),
                     ],
@@ -294,8 +304,9 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: dialogBg,
                       borderRadius: BorderRadius.circular(20),
+                      border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
@@ -308,21 +319,21 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Calibrate your device',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111111),
+                            color: textDarkColor,
                             letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Calibrate your device by moving it in these directions as shown below or by moving it in 8 pattern shape',
                           style: TextStyle(
                             fontSize: 14.5,
-                            color: Color(0xFF6B7280),
+                            color: subtitleColor,
                             height: 1.45,
                             fontWeight: FontWeight.w400,
                           ),
@@ -346,7 +357,7 @@ class _LevelMeterScreenState extends State<LevelMeterScreen> {
                                 });
                               },
                               style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFF6B7280),
+                                foregroundColor: subtitleColor,
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               ),
                               child: const Text(
@@ -451,11 +462,16 @@ class _AxisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final valueColor = isDark ? Colors.white : const Color(0xFF111111);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6), // Gray card background from screenshot
+        color: cardBg, // Gray card background from screenshot
         borderRadius: BorderRadius.circular(16),
+        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
       ),
       child: Row(
         children: [
@@ -475,10 +491,10 @@ class _AxisCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 value.abs().toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111111),
+                  color: valueColor,
                 ),
               ),
             ],

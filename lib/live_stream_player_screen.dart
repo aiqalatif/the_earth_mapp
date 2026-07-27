@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'services/google_maps_service.dart';
 import 'services/location_service.dart';
 import 'services/location_webcam_service.dart';
+import 'services/camera_service.dart';
 
 class LiveStreamPlayerScreen extends StatefulWidget {
   const LiveStreamPlayerScreen({super.key});
@@ -26,103 +26,10 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
   bool _isVideoLoading = true;
   bool _isMuted = false;
 
+  // Recommendations state
   bool _isLoadingLocation = true;
   LatLng? _userLocation;
   List<Map<String, dynamic>> _sortedRecommendations = [];
-
-  // Camera list powered dynamically by Google Maps API (Street View & Satellite)
-  static final List<Map<String, dynamic>> _recommendedCameras = [
-    {
-      'id': '1',
-      'name': 'Tokyo Shibuya Crossing Live',
-      'latitude': 35.6595,
-      'longitude': 139.7004,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 35.6595, longitude: 139.7004, heading: 210),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 35.6595, longitude: 139.7004),
-      'videoUrl': 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
-      'countryCode': 'JP',
-      'countryName': 'Japan',
-      'flagEmoji': '🇯🇵',
-      'isFavorite': false,
-      'category': 'City View',
-    },
-    {
-      'id': '2',
-      'name': 'Paris Eiffel Tower View',
-      'latitude': 48.8584,
-      'longitude': 2.2945,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 48.8584, longitude: 2.2945, heading: 320),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 48.8584, longitude: 2.2945),
-      'videoUrl': 'https://media.w3.org/2010/05/bunny/trailer.mp4',
-      'countryCode': 'FR',
-      'countryName': 'France',
-      'flagEmoji': '🇫🇷',
-      'isFavorite': true,
-      'category': 'City View',
-    },
-    {
-      'id': '3',
-      'name': 'New York Times Square Live',
-      'latitude': 40.7580,
-      'longitude': -73.9855,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 40.7580, longitude: -73.9855, heading: 180),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 40.7580, longitude: -73.9855),
-      'videoUrl': 'https://www.w3schools.com/html/mov_bbb.mp4',
-      'countryCode': 'US',
-      'countryName': 'United States',
-      'flagEmoji': '🇺🇸',
-      'isFavorite': false,
-      'category': 'Traffic',
-    },
-    {
-      'id': '4',
-      'name': 'Cape Town Table Mountain',
-      'latitude': -33.9249,
-      'longitude': 18.4241,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: -33.9249, longitude: 18.4241, heading: 150),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: -33.9249, longitude: 18.4241),
-      'videoUrl': 'https://www.w3schools.com/html/movie.mp4',
-      'countryCode': 'ZA',
-      'countryName': 'South Africa',
-      'flagEmoji': '🇿🇦',
-      'isFavorite': true,
-      'category': 'Beaches',
-    },
-    {
-      'id': '5',
-      'name': 'Copenhagen Nyhavn Harbour',
-      'latitude': 55.6799,
-      'longitude': 12.5913,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 55.6799, longitude: 12.5913, heading: 110),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 55.6799, longitude: 12.5913),
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-      'countryCode': 'DK',
-      'countryName': 'Denmark',
-      'flagEmoji': '🇩🇰',
-      'isFavorite': false,
-      'category': 'European Street',
-    },
-    {
-      'id': '6',
-      'name': 'Berlin Brandenburg Gate',
-      'latitude': 52.5163,
-      'longitude': 13.3777,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 52.5163, longitude: 13.3777, heading: 270),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 52.5163, longitude: 13.3777),
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'European Street',
-    },
-  ];
 
   @override
   void didChangeDependencies() {
@@ -133,13 +40,25 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
         _activeCamera = args;
       } else {
         // Fallback to default
-        _activeCamera = _recommendedCameras[0];
+        _activeCamera = {
+          'id': '1',
+          'name': 'Tokyo Shibuya Crossing Live',
+          'latitude': 35.6595,
+          'longitude': 139.7004,
+          'fallbackImageUrl': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800',
+          'videoUrl': 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
+          'countryCode': 'JP',
+          'countryName': 'Japan',
+          'flagEmoji': '🇯🇵',
+          'isFavorite': false,
+          'category': 'City View',
+        };
       }
       _isLiked = _activeCamera['isFavorite'] ?? false;
       _isInitialized = true;
       
       // Setup initial list before GPS coordinates are fetched
-      _sortedRecommendations = _recommendedCameras.where((cam) => cam['id'] != _activeCamera['id']).toList();
+      _sortedRecommendations = [];
       _initLocationAndRecommendations();
       _initVideoPlayer();
     }
@@ -147,21 +66,32 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
 
   Future<void> _initLocationAndRecommendations() async {
     try {
+      final rawCameras = await CameraService.instance.getCameras();
       final location = await LocationService.getCurrentLocation();
       if (mounted) {
         setState(() {
           _userLocation = location;
-          final allSorted = LocationWebcamService.getNearbyCameras(location);
+          final allSorted = LocationWebcamService.getNearbyCameras(location, rawCameras);
           _sortedRecommendations = allSorted.where((cam) => cam['id'] != _activeCamera['id']).toList();
           _isLoadingLocation = false;
         });
       }
     } catch (e) {
       debugPrint('Failed to load dynamic recommendations: $e');
-      if (mounted) {
-        setState(() {
-          _isLoadingLocation = false;
-        });
+      try {
+        final rawCameras = await CameraService.instance.getCameras();
+        if (mounted) {
+          setState(() {
+            _sortedRecommendations = rawCameras.where((cam) => cam['id'] != _activeCamera['id']).toList();
+            _isLoadingLocation = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _isLoadingLocation = false;
+          });
+        }
       }
     }
   }
@@ -218,13 +148,7 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
       _viewsCount = 10000 + (camera['id'].hashCode % 15000);
       _likesCount = 500 + (camera['id'].hashCode % 1000);
       
-      // Update sorted recommendations list for the new active camera
-      if (_userLocation != null) {
-        final allSorted = LocationWebcamService.getNearbyCameras(_userLocation!);
-        _sortedRecommendations = allSorted.where((cam) => cam['id'] != _activeCamera['id']).toList();
-      } else {
-        _sortedRecommendations = _recommendedCameras.where((cam) => cam['id'] != _activeCamera['id']).toList();
-      }
+      _initLocationAndRecommendations();
     });
     _initVideoPlayer();
   }
@@ -251,7 +175,9 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
     }
   }
 
-  void _toggleLike() {
+  void _toggleLike() async {
+    final String id = _activeCamera['id'];
+    await CameraService.instance.toggleFavorite(id);
     setState(() {
       _isLiked = !_isLiked;
       if (_isLiked) {
@@ -263,24 +189,29 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
   }
 
   void _showLocationDialog() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleTextColor = isDark ? Colors.white : Colors.black;
+    final contentTextColor = isDark ? Colors.white70 : const Color(0xFF4B5563);
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: dialogBg,
         title: Row(
           children: [
             const Icon(Icons.location_on, color: Color(0xFF1E8278)),
             const SizedBox(width: 10),
             Text(
               _activeCamera['countryName'] ?? 'Location Info',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: titleTextColor),
             ),
           ],
         ),
         content: Text(
           'This live stream is broadcasting from ${_activeCamera['countryName']} (${_activeCamera['flagEmoji']}). Category: ${_activeCamera['category']}.',
-          style: const TextStyle(fontSize: 15, height: 1.4, color: Color(0xFF4B5563)),
+          style: TextStyle(fontSize: 15, height: 1.4, color: contentTextColor),
         ),
         actions: [
           TextButton(
@@ -294,33 +225,41 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final buttonBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final heartUnlikedColor = isDark ? Colors.white70 : const Color(0xFF4B5563);
+    final viewsTextColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     // Exclude the active camera from recommended cameras list
     final recommendations = _sortedRecommendations;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leadingWidth: 48,
         leading: Padding(
           padding: const EdgeInsets.only(left: 8.0),
           child: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Colors.black,
+              color: textDarkColor,
               size: 22,
             ),
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        title: const Text(
+        title: Text(
           'Live Camera',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w600,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -473,10 +412,10 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: Text(
                   _activeCamera['name'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111111),
+                    color: titleTextColor,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -486,18 +425,18 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.visibility_outlined,
                       size: 18,
-                      color: Color(0xFF6B7280),
+                      color: viewsTextColor,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '$_viewsCount',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF6B7280),
+                        color: viewsTextColor,
                       ),
                     ),
                   ],
@@ -518,8 +457,9 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                         child: Container(
                           height: 52,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: buttonBg,
                             borderRadius: BorderRadius.circular(12),
+                            border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                           ),
                           alignment: Alignment.center,
                           child: Row(
@@ -527,16 +467,16 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                             children: [
                               Icon(
                                 _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: _isLiked ? Colors.red : const Color(0xFF4B5563),
+                                color: _isLiked ? Colors.red : heartUnlikedColor,
                                 size: 20,
                               ),
                               const SizedBox(width: 10),
                               Text(
                                 '$_likesCount Likes',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1F2937),
+                                  color: titleTextColor,
                                 ),
                               ),
                             ],
@@ -575,14 +515,14 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
               const SizedBox(height: 28),
 
               // ── 4. Recommended Streams Grid ──
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Recommended For You',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF111111),
+                    color: titleTextColor,
                   ),
                 ),
               ),
@@ -614,11 +554,17 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
 
   Widget _buildRecommendationCard(Map<String, dynamic> camera) {
     final bool isFav = camera['isFavorite'] ?? false;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB);
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF1F2937);
+    final heartUnlikedColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
+    final flagBg = isDark ? const Color(0xFF2C2C2C) : Colors.white;
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: cardBg,
         borderRadius: BorderRadius.circular(20),
+        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.02),
@@ -691,7 +637,7 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                         height: 26,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white,
+                          color: flagBg,
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.05),
@@ -716,7 +662,7 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                         },
                         child: Icon(
                           isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                          color: isFav ? Colors.red : const Color(0xFF9CA3AF),
+                          color: isFav ? Colors.red : heartUnlikedColor,
                           size: 20,
                         ),
                       ),
@@ -729,10 +675,10 @@ class _LiveStreamPlayerScreenState extends State<LiveStreamPlayerScreen> {
                     camera['name'],
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F2937),
+                      color: titleTextColor,
                       height: 1.3,
                     ),
                   ),

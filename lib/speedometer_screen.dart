@@ -84,6 +84,13 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final unitColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
+    final sliderLabelColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     final double displaySpeed = _isKmh ? _currentSpeed : _currentSpeed * 0.621371;
     final double displayMax = _isKmh ? _maxSpeed : _maxSpeed * 0.621371;
     final double displayAvg = _isKmh ? _averageSpeed : _averageSpeed * 0.621371;
@@ -92,28 +99,28 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
     final bool isOverspeed = displaySpeed > limit;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Speedometer',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.black, size: 26),
+            icon: Icon(Icons.refresh_rounded, color: textDarkColor, size: 26),
             onPressed: _resetMetrics,
           ),
           const SizedBox(width: 8),
@@ -167,6 +174,7 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                       speed: displaySpeed,
                       maxSpeedLimit: _isKmh ? 180 : 110,
                       isOverspeed: isOverspeed,
+                      isDark: isDark,
                     ),
                     child: Center(
                       child: Column(
@@ -178,7 +186,7 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                             style: TextStyle(
                               fontSize: 68,
                               fontWeight: FontWeight.w900,
-                              color: isOverspeed ? const Color(0xFFD32F2F) : const Color(0xFF111111),
+                              color: isOverspeed ? const Color(0xFFD32F2F) : titleTextColor,
                               height: 1.0,
                               letterSpacing: -1.0,
                             ),
@@ -188,7 +196,7 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: isOverspeed ? const Color(0xFFD32F2F) : const Color(0xFF9CA3AF),
+                              color: isOverspeed ? const Color(0xFFD32F2F) : unitColor,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -234,9 +242,9 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                     label: const Text('KM/H', style: TextStyle(fontWeight: FontWeight.bold)),
                     selected: _isKmh,
                     selectedColor: const Color(0xFF1E7E6C),
-                    disabledColor: const Color(0xFFF3F4F6),
-                    labelStyle: TextStyle(color: _isKmh ? Colors.white : const Color(0xFF4B5563)),
-                    backgroundColor: const Color(0xFFF3F4F6),
+                    disabledColor: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6),
+                    labelStyle: TextStyle(color: _isKmh ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF4B5563))),
+                    backgroundColor: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6),
                     onSelected: (val) {
                       if (val) setState(() => _isKmh = true);
                     },
@@ -246,9 +254,9 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                     label: const Text('MPH', style: TextStyle(fontWeight: FontWeight.bold)),
                     selected: !_isKmh,
                     selectedColor: const Color(0xFF1E7E6C),
-                    disabledColor: const Color(0xFFF3F4F6),
-                    labelStyle: TextStyle(color: !_isKmh ? Colors.white : const Color(0xFF4B5563)),
-                    backgroundColor: const Color(0xFFF3F4F6),
+                    disabledColor: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6),
+                    labelStyle: TextStyle(color: !_isKmh ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF4B5563))),
+                    backgroundColor: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6),
                     onSelected: (val) {
                       if (val) setState(() => _isKmh = false);
                     },
@@ -259,14 +267,14 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
               const SizedBox(height: 24),
 
               // ── Speed Simulator Slider ──
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Speed Simulator',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF6B7280),
+                    color: sliderLabelColor,
                   ),
                 ),
               ),
@@ -276,7 +284,7 @@ class _SpeedometerScreenState extends State<SpeedometerScreen> with SingleTicker
                 max: 180.0,
                 divisions: 180,
                 activeColor: isOverspeed ? const Color(0xFFD32F2F) : const Color(0xFF1E7E6C),
-                inactiveColor: const Color(0xFFE5E7EB),
+                inactiveColor: isDark ? Colors.white12 : const Color(0xFFE5E7EB),
                 label: '${displaySpeed.toStringAsFixed(0)} $unit',
                 onChanged: _updateSpeed,
               ),
@@ -305,11 +313,16 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final valueColor = isDark ? Colors.white : const Color(0xFF111111);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
+        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
       ),
       child: Row(
         children: [
@@ -330,10 +343,10 @@ class _StatCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111111),
+                  color: valueColor,
                 ),
               ),
             ],
@@ -348,11 +361,13 @@ class _SpeedGaugePainter extends CustomPainter {
   final double speed;
   final double maxSpeedLimit;
   final bool isOverspeed;
+  final bool isDark;
 
   _SpeedGaugePainter({
     required this.speed,
     required this.maxSpeedLimit,
     required this.isOverspeed,
+    required this.isDark,
   });
 
   @override
@@ -361,7 +376,7 @@ class _SpeedGaugePainter extends CustomPainter {
     final radius = size.width / 2;
 
     final basePaint = Paint()
-      ..color = const Color(0xFFE5E7EB)
+      ..color = isDark ? Colors.white12 : const Color(0xFFE5E7EB)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14.0
       ..strokeCap = StrokeCap.round;
@@ -416,6 +431,7 @@ class _SpeedGaugePainter extends CustomPainter {
   bool shouldRepaint(covariant _SpeedGaugePainter oldDelegate) {
     return oldDelegate.speed != speed ||
         oldDelegate.maxSpeedLimit != maxSpeedLimit ||
-        oldDelegate.isOverspeed != isOverspeed;
+        oldDelegate.isOverspeed != isOverspeed ||
+        oldDelegate.isDark != isDark;
   }
 }

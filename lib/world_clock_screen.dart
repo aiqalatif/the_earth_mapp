@@ -111,10 +111,18 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF1F1F1F);
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB);
+    final inputBg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6);
+    final titleColor = isDark ? Colors.white : const Color(0xFF1F2937);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     final filteredZones = _getFilteredZones();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -125,10 +133,10 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left_rounded,
                       size: 36,
-                      color: Color(0xFF1F1F1F),
+                      color: textDarkColor,
                     ),
                     splashRadius: 24,
                   ),
@@ -136,7 +144,7 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F6),
+                        color: inputBg,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: TextField(
@@ -146,9 +154,9 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                             _searchQuery = val;
                           });
                         },
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
-                          color: Color(0xFF1F1F1F),
+                          color: textDarkColor,
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: InputDecoration(
@@ -217,8 +225,9 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                           margin: const EdgeInsets.only(bottom: 16),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF9FAFB),
+                            color: cardBg,
                             borderRadius: BorderRadius.circular(16),
+                            border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.02),
@@ -235,7 +244,7 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                                 height: 36,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white,
+                                  color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.08),
@@ -260,18 +269,18 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                                   children: [
                                     Text(
                                       '${zone['city']} ${zone['offsetLabel']}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF1F2937),
+                                        color: titleColor,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       zone['subtitle'],
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: Color(0xFF6B7280),
+                                        color: subtitleColor,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -294,10 +303,10 @@ class _WorldClockScreenState extends State<WorldClockScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     timePeriod,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF1F2937),
+                                      color: titleColor,
                                     ),
                                   ),
                                 ],

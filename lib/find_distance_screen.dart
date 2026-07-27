@@ -222,29 +222,36 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final dividerColor = isDark ? Colors.white10 : const Color(0xFFF3F4F6);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: textDarkColor, size: 22),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Find Distance',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.black, size: 26),
+            icon: Icon(Icons.refresh_rounded, color: textDarkColor, size: 26),
             onPressed: _clearAll,
           ),
           const SizedBox(width: 8),
@@ -275,8 +282,9 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(20),
+                  border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
@@ -302,7 +310,7 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                               border: InputBorder.none,
                               isDense: true,
                             ),
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Color(0xFF111111)),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: titleTextColor),
                           ),
                         ),
                         IconButton(
@@ -311,7 +319,7 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                         ),
                       ],
                     ),
-                    const Divider(height: 16, color: Color(0xFFF3F4F6), thickness: 1.5),
+                    Divider(height: 16, color: dividerColor, thickness: 1.5),
                     
                     // Destination Search field
                     Row(
@@ -328,7 +336,7 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                               border: InputBorder.none,
                               isDense: true,
                             ),
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Color(0xFF111111)),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: titleTextColor),
                           ),
                         ),
                         IconButton(
@@ -349,17 +357,17 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
               child: Column(
                 children: [
                   _mapControlBtn(
-                    const Icon(Icons.add, size: 22, color: Color(0xFF111111)),
+                    Icon(Icons.add, size: 22, color: textDarkColor),
                     onTap: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
                   ),
                   const SizedBox(height: 10),
                   _mapControlBtn(
-                    const Icon(Icons.remove, size: 22, color: Color(0xFF111111)),
+                    Icon(Icons.remove, size: 22, color: textDarkColor),
                     onTap: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
                   ),
                   const SizedBox(height: 10),
                   _mapControlBtn(
-                    const Icon(Icons.gps_fixed_rounded, size: 20, color: Color(0xFF111111)),
+                    Icon(Icons.gps_fixed_rounded, size: 20, color: textDarkColor),
                     onTap: () {
                       if (_startLatLng != null) {
                         _mapController?.animateCamera(CameraUpdate.newLatLng(_startLatLng!));
@@ -381,8 +389,9 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(24),
+                    border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.1),
@@ -412,10 +421,10 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 '${_calculatedDistanceKm!.toStringAsFixed(2)} km',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF111111),
+                                  color: titleTextColor,
                                 ),
                               ),
                             ],
@@ -423,7 +432,7 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                           Container(
                             height: 40,
                             width: 1,
-                            color: const Color(0xFFE5E7EB),
+                            color: isDark ? Colors.white10 : const Color(0xFFE5E7EB),
                           ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,6 +468,10 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
                             Navigator.pushReplacementNamed(
                               context,
                               '/voice_navigation',
+                              arguments: {
+                                'start': _startLatLng,
+                                'end': _endLatLng,
+                              },
                             );
                           },
                           style: ElevatedButton.styleFrom(
@@ -484,14 +497,16 @@ class _FindDistanceScreenState extends State<FindDistanceScreen> {
   }
 
   Widget _mapControlBtn(Widget child, {required VoidCallback onTap}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           shape: BoxShape.circle,
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.12),

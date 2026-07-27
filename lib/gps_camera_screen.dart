@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'services/location_service.dart';
+import 'services/gps_photo_service.dart';
 
 class GPSCameraScreen extends StatefulWidget {
   const GPSCameraScreen({super.key});
@@ -365,7 +366,39 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () async {
+                      Navigator.pop(context); // Close the dialog
+                      if (_capturedImage != null) {
+                        try {
+                          await GPSPhotoService.instance.savePhoto(
+                            tempFile: File(_capturedImage!.path),
+                            latitude: _latitude,
+                            longitude: _longitude,
+                            altitude: _altitude,
+                            address: _address,
+                          );
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text('Saved to app gallery successfully.'),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor: _primaryColor,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Error saving photo: $e'),
+                                backgroundColor: Colors.redAccent,
+                              ),
+                            );
+                          }
+                        }
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primaryColor,
                       foregroundColor: Colors.white,
@@ -375,7 +408,7 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
                       ),
                     ),
                     child: const Text(
-                      'Done',
+                      'Save Photo',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -505,6 +538,11 @@ class _GPSCameraScreenState extends State<GPSCameraScreen> with SingleTickerProv
         ),
         centerTitle: false,
         actions: [
+          IconButton(
+            onPressed: () => Navigator.pushNamed(context, '/gps_gallery'),
+            icon: const Icon(Icons.photo_library_outlined, color: Colors.white, size: 22),
+            tooltip: 'Gallery',
+          ),
           // Simulated location configuration button
           TextButton.icon(
             onPressed: _showLocationPresetSelector,

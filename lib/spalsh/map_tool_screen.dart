@@ -54,8 +54,12 @@ class MapToolsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -65,16 +69,16 @@ class MapToolsScreen extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back,
-                        color: Colors.black, size: 22),
+                    icon: Icon(Icons.arrow_back,
+                        color: textDarkColor, size: 22),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const Text(
+                  Text(
                     'Map Tools',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black,
+                      color: textDarkColor,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -117,13 +121,19 @@ class _ToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : tool.bgColor;
+    final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
+
     return GestureDetector(
       onTap: () {},
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
         decoration: BoxDecoration(
-          color: tool.bgColor,
+          color: cardBg,
           borderRadius: BorderRadius.circular(18),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,10 +160,10 @@ class _ToolCard extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               tool.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111111),
+                color: titleTextColor,
                 height: 1.2,
                 letterSpacing: -0.2,
               ),
@@ -161,9 +171,9 @@ class _ToolCard extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               tool.subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF6B7280),
+                color: subtitleColor,
                 height: 1.45,
               ),
             ),

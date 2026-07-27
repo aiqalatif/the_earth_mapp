@@ -115,6 +115,11 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF1F1F1F);
+    final inputBg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6);
+
     // If a category is selected, render the dynamic Map view instead of the Grid list
     if (_selectedCategory != null) {
       return _buildMapView(_selectedCategory!);
@@ -123,7 +128,7 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
     final filtered = _getFilteredCategories();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -137,21 +142,21 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.chevron_left_rounded,
                           size: 36,
-                          color: Color(0xFF1F1F1F),
+                          color: textDarkColor,
                         ),
                         splashRadius: 24,
                       ),
                       const SizedBox(width: 4),
                       if (!_isSearchExpanded)
-                        const Text(
+                        Text(
                           'Nearby Places',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F1F1F),
+                            color: textDarkColor,
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -163,7 +168,7 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                             height: 44,
                             margin: const EdgeInsets.only(left: 12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3F4F6),
+                              color: inputBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
@@ -174,9 +179,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                                 });
                               },
                               autofocus: true,
-                              style: const TextStyle(fontSize: 15),
+                              style: TextStyle(fontSize: 15, color: textDarkColor),
                               decoration: InputDecoration(
                                 hintText: 'Search categories...',
+                                hintStyle: const TextStyle(color: Colors.grey),
                                 border: InputBorder.none,
                                 prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
                                 suffixIcon: IconButton(
@@ -200,10 +206,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                               _isSearchExpanded = true;
                             });
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.search_rounded,
                             size: 28,
-                            color: Color(0xFF1F1F1F),
+                            color: textDarkColor,
                           ),
                           splashRadius: 24,
                         ),
@@ -251,6 +257,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
 
   // ── Reusable Category Grid Card ───────────────────────────────────────────
   Widget _buildCategoryCard(Map<String, dynamic> cat) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF5F5F5);
+    final textColor = isDark ? Colors.white : Colors.black;
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -259,8 +269,9 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F5),
+          color: cardBg,
           borderRadius: BorderRadius.circular(12),
+          border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         ),
         child: Stack(
           children: [
@@ -270,10 +281,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
               right: 12,
               child: Text(
                 cat['name'] as String,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF000000),
+                  color: textColor,
                   height: 1.2,
                 ),
               ),
@@ -302,6 +313,11 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
 
   // ── Dynamic Map Details View for Category ──────────────────────────────────
   Widget _buildMapView(String category) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF1F1F1F);
+    final titleColor = isDark ? Colors.white : const Color(0xFF1F2937);
+
     // Check if we have pre-configured mock location markers for this category
     final markers = _categoryMarkers[category] ??
         [
@@ -345,8 +361,9 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       shape: BoxShape.circle,
+                      border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
@@ -355,10 +372,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_back_ios_new_rounded,
                       size: 22,
-                      color: Color(0xFF1F1F1F),
+                      color: textDarkColor,
                     ),
                   ),
                 ),
@@ -366,8 +383,9 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(20),
+                    border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black12,
@@ -378,10 +396,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                   ),
                   child: Text(
                     'Nearby $category',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F1F1F),
+                      color: textDarkColor,
                     ),
                   ),
                 ),
@@ -397,8 +415,9 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardBg,
                 borderRadius: BorderRadius.circular(24),
+                border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.08),
@@ -416,10 +435,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: isDark ? const Color(0xFF1B3A24) : const Color(0xFFE8F5E9),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.my_location_rounded, color: Color(0xFF43A047), size: 20),
+                        child: Icon(Icons.my_location_rounded, color: isDark ? const Color(0xFF81C784) : const Color(0xFF43A047), size: 20),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -428,10 +447,10 @@ class _NearbyPlacesScreenState extends State<NearbyPlacesScreen> {
                           children: [
                             Text(
                               'Found ${markers.length} spots nearby',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1F2937),
+                                color: titleColor,
                               ),
                             ),
                             const Text(

@@ -86,27 +86,31 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.black,
+            color: textDarkColor,
             size: 22,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
-        title: const Text(
+        title: Text(
           'Live Sensor',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w600,
-            color: Colors.black,
+            color: textDarkColor,
             letterSpacing: -0.2,
           ),
         ),
@@ -170,31 +174,15 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
                 'Z = ${_linAccZ.toStringAsFixed(2)}',
               ],
             ),
-            // 6. Magnetic Field
+            // 6. Magnetometer
             _buildSensorItem(
-              title: 'Magnetic Field',
-              unit: '(lx)',
+              title: 'Magnetometer',
+              unit: '(uT)',
               lines: [
                 'X = ${_magX.toStringAsFixed(1)}',
                 'Y = ${_magY.toStringAsFixed(1)}',
                 'Z = ${_magZ.toStringAsFixed(1)}',
               ],
-            ),
-            // 7. Orientation
-            _buildSensorItem(
-              title: 'Orientation',
-              unit: '(degree)',
-              lines: [
-                'X = ${_orientX.toStringAsFixed(1)}',
-                'Y = ${_orientY.toStringAsFixed(1)}',
-                'Z = ${_orientZ.toStringAsFixed(1)}',
-              ],
-            ),
-            // 8. Pressure
-            _buildUnsupportedSensorItem(
-              title: 'Pressure',
-              unit: '(hPa)',
-              message: 'Sensor not supported',
             ),
           ],
         ),
@@ -207,6 +195,10 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
     required String unit,
     required List<String> lines,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final valueColor = isDark ? Colors.white : const Color(0xFF1F2937);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -234,8 +226,9 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6), // Light Grey Card
+              color: cardBg,
               borderRadius: BorderRadius.circular(12),
+              border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
             ),
             padding: const EdgeInsets.symmetric(vertical: 12),
             alignment: Alignment.center,
@@ -247,10 +240,10 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Text(
                         line,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF1F2937),
+                          color: valueColor,
                         ),
                       ),
                     ),
@@ -268,6 +261,10 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
     required String unit,
     required String message,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final messageColor = isDark ? Colors.white70 : const Color(0xFF4B5563);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -293,18 +290,19 @@ class _LiveSensorScreenState extends State<LiveSensorScreen> {
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: cardBg,
               borderRadius: BorderRadius.circular(12),
+              border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
             ),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF4B5563),
+                color: messageColor,
               ),
             ),
           ),

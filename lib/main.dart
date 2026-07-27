@@ -31,6 +31,7 @@ import 'speedometer_screen.dart';
 import 'compass_screen.dart';
 import 'live_weather_screen.dart';
 import 'gps_camera_screen.dart';
+import 'gps_gallery_screen.dart';
 import 'find_distance_screen.dart';
 import 'globe_screen.dart';
 import 'earth_map_screen.dart';
@@ -132,6 +133,7 @@ class MyApp extends ConsumerWidget {
         '/compass': (context) => const CompassScreen(),
         '/live_weather': (context) => const LiveWeatherScreen(),
         '/gps_camera': (context) => const GPSCameraScreen(),
+        '/gps_gallery': (context) => const GPSGalleryScreen(),
         '/find_distance': (context) => const FindDistanceScreen(),
         '/globe': (context) => const GlobeScreen(),
         '/earth_map': (context) => const EarthMapScreen(),

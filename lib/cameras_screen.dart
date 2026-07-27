@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'services/google_maps_service.dart';
 import 'services/location_service.dart';
 import 'services/location_webcam_service.dart';
+import 'services/camera_service.dart';
 
 class CamerasScreen extends StatefulWidget {
   const CamerasScreen({super.key});
@@ -27,116 +28,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
 
   bool _isLoadingLocation = true;
   LatLng? _userLocation;
-  late List<Map<String, dynamic>> _camerasList;
-
-  static final List<Map<String, dynamic>> _allCameras = [
-    {
-      'id': '1',
-      'name': 'Tokyo Shibuya Crossing Live',
-      'latitude': 35.6595,
-      'longitude': 139.7004,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 35.6595, longitude: 139.7004, heading: 210),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 35.6595, longitude: 139.7004),
-      'videoUrl': 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
-      'countryCode': 'JP',
-      'countryName': 'Japan',
-      'flagEmoji': '🇯🇵',
-      'isFavorite': false,
-      'category': 'City View',
-    },
-    {
-      'id': '2',
-      'name': 'Paris Eiffel Tower View',
-      'latitude': 48.8584,
-      'longitude': 2.2945,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 48.8584, longitude: 2.2945, heading: 320),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 48.8584, longitude: 2.2945),
-      'videoUrl': 'https://media.w3.org/2010/05/bunny/trailer.mp4',
-      'countryCode': 'FR',
-      'countryName': 'France',
-      'flagEmoji': '🇫🇷',
-      'isFavorite': true,
-      'category': 'City View',
-    },
-    {
-      'id': '3',
-      'name': 'New York Times Square Live',
-      'latitude': 40.7580,
-      'longitude': -73.9855,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 40.7580, longitude: -73.9855, heading: 180),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 40.7580, longitude: -73.9855),
-      'videoUrl': 'https://www.w3schools.com/html/mov_bbb.mp4',
-      'countryCode': 'US',
-      'countryName': 'United States',
-      'flagEmoji': '🇺🇸',
-      'isFavorite': false,
-      'category': 'Traffic',
-    },
-    {
-      'id': '4',
-      'name': 'Cape Town Table Mountain',
-      'latitude': -33.9249,
-      'longitude': 18.4241,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: -33.9249, longitude: 18.4241, heading: 150),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: -33.9249, longitude: 18.4241),
-      'videoUrl': 'https://www.w3schools.com/html/movie.mp4',
-      'countryCode': 'ZA',
-      'countryName': 'South Africa',
-      'flagEmoji': '🇿🇦',
-      'isFavorite': true,
-      'category': 'Beaches',
-    },
-    {
-      'id': '5',
-      'name': 'Copenhagen Nyhavn Harbour',
-      'latitude': 55.6799,
-      'longitude': 12.5913,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 55.6799, longitude: 12.5913, heading: 110),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 55.6799, longitude: 12.5913),
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-      'countryCode': 'DK',
-      'countryName': 'Denmark',
-      'flagEmoji': '🇩🇰',
-      'isFavorite': false,
-      'category': 'European Street',
-    },
-    {
-      'id': '6',
-      'name': 'Berlin Brandenburg Gate',
-      'latitude': 52.5163,
-      'longitude': 13.3777,
-      'imageUrl': GoogleMapsService.getStreetViewUrl(latitude: 52.5163, longitude: 13.3777, heading: 270),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 52.5163, longitude: 13.3777),
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-      'countryCode': 'DE',
-      'countryName': 'Germany',
-      'flagEmoji': '🇩🇪',
-      'isFavorite': true,
-      'category': 'European Street',
-    },
-    {
-      'id': '7',
-      'name': 'Earth Orbit Satellite Stream',
-      'latitude': 0.0,
-      'longitude': 0.0,
-      'imageUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 0.0, longitude: 0.0, zoom: 2),
-      'fallbackImageUrl': 'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&auto=format&fit=crop&q=80',
-      'satelliteUrl': GoogleMapsService.getSatelliteMapUrl(latitude: 0.0, longitude: 0.0, zoom: 2),
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-      'countryCode': 'US',
-      'countryName': 'NASA / Space',
-      'flagEmoji': '🌐',
-      'isFavorite': true,
-      'category': 'Space',
-    },
-  ];
-
+  List<Map<String, dynamic>> _camerasList = [];
 
   // List of categories for category tab
   final List<Map<String, dynamic>> _categories = [
@@ -178,53 +70,69 @@ class _CamerasScreenState extends State<CamerasScreen> {
   @override
   void initState() {
     super.initState();
-    // Default to unsorted _allCameras copy as fallback
-    _camerasList = List.from(_allCameras);
-    
-    // Pre-populate history stream items matching the Figma history lists
-    _historyCameras.add(_allCameras[3]);
-    _historyCameras.add(_allCameras[1]);
-    _historyCameras.add(_allCameras[5]);
-    _historyCameras.add(_allCameras[4]);
-
     _initLocationAndCameras();
   }
 
   Future<void> _initLocationAndCameras() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingLocation = true;
+    });
     try {
+      final rawCameras = await CameraService.instance.getCameras();
       final location = await LocationService.getCurrentLocation();
       if (mounted) {
         setState(() {
           _userLocation = location;
-          _camerasList = LocationWebcamService.getNearbyCameras(location);
+          _camerasList = LocationWebcamService.getNearbyCameras(location, rawCameras);
           
-          // Sync pre-populated history cameras with distance-aware entries
-          for (int i = 0; i < _historyCameras.length; i++) {
-            final matched = _camerasList.firstWhere(
-              (cam) => cam['id'] == _historyCameras[i]['id'],
-              orElse: () => _historyCameras[i],
-            );
-            _historyCameras[i] = matched;
+          // Populate history from dynamic items
+          _historyCameras.clear();
+          if (_camerasList.isNotEmpty) {
+            final int maxHistory = _camerasList.length > 4 ? 4 : _camerasList.length;
+            for (int i = 0; i < maxHistory; i++) {
+              _historyCameras.add(_camerasList[i]);
+            }
           }
-          
           _isLoadingLocation = false;
         });
       }
     } catch (e) {
       debugPrint('Failed to load location-aware cameras: $e');
-      if (mounted) {
-        setState(() {
-          _isLoadingLocation = false;
-        });
+      try {
+        final rawCameras = await CameraService.instance.getCameras();
+        if (mounted) {
+          setState(() {
+            _camerasList = rawCameras;
+            _isLoadingLocation = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _isLoadingLocation = false;
+          });
+        }
       }
     }
   }
 
-  void _toggleFavorite(String id) {
+  void _toggleFavorite(String id) async {
+    await CameraService.instance.toggleFavorite(id);
+    // Refresh the list from the service to correctly sync state across variables
+    final refreshedList = await CameraService.instance.getCameras();
     setState(() {
-      final index = _camerasList.indexWhere((cam) => cam['id'] == id);
-      if (index != -1) {
-        _camerasList[index]['isFavorite'] = !_camerasList[index]['isFavorite'];
+      if (_userLocation != null) {
+        _camerasList = LocationWebcamService.getNearbyCameras(_userLocation!, refreshedList);
+      } else {
+        _camerasList = refreshedList;
+      }
+      
+      // Sync history item favorite status
+      for (var cam in _historyCameras) {
+        if (cam['id'] == id) {
+          cam['isFavorite'] = !cam['isFavorite'];
+        }
       }
     });
   }
@@ -248,8 +156,11 @@ class _CamerasScreenState extends State<CamerasScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -280,18 +191,22 @@ class _CamerasScreenState extends State<CamerasScreen> {
 
   // ── Dynamic Header Widget ──────────────────────────────────────────────────
   Widget _buildHeader() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF1F1F1F);
+    final inputBg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF3F4F6);
+
     if (_currentIndex == 0) {
-      // 1. Cameras Tab: Search Bar Header Matching Mockup 1
+      // 1. Cameras Tab: Search Bar Header Matching Mockup 1 + Custom Stream Adder Button
       return Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 12),
         child: Row(
           children: [
             IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(
+              icon: Icon(
                 Icons.chevron_left_rounded,
                 size: 36,
-                color: Color(0xFF1F1F1F),
+                color: textDarkColor,
               ),
               splashRadius: 24,
             ),
@@ -299,7 +214,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: inputBg,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: TextField(
@@ -309,9 +224,9 @@ class _CamerasScreenState extends State<CamerasScreen> {
                       _searchQuery = val;
                     });
                   },
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: Color(0xFF1F1F1F),
+                    color: textDarkColor,
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
@@ -343,6 +258,13 @@ class _CamerasScreenState extends State<CamerasScreen> {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF1E7E6C), size: 28),
+              onPressed: _showAddCustomCameraDialog,
+              splashRadius: 24,
+              tooltip: 'Add Custom Stream',
+            ),
           ],
         ),
       );
@@ -362,20 +284,20 @@ class _CamerasScreenState extends State<CamerasScreen> {
                       _selectedHistoryIds.clear();
                     });
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_left_rounded,
                     size: 36,
-                    color: Color(0xFF1F1F1F),
+                    color: textDarkColor,
                   ),
                   splashRadius: 24,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '${_selectedHistoryIds.length} Selected',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F1F1F),
+                    color: textDarkColor,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -433,20 +355,20 @@ class _CamerasScreenState extends State<CamerasScreen> {
                       _currentIndex = 0;
                     });
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_left_rounded,
                     size: 36,
-                    color: Color(0xFF1F1F1F),
+                    color: textDarkColor,
                   ),
                   splashRadius: 24,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F1F1F),
+                    color: textDarkColor,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -456,7 +378,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
             _currentIndex == 3
                 ? PopupMenuButton<String>(
                     elevation: 8,
-                    color: Colors.white,
+                    color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -464,12 +386,12 @@ class _CamerasScreenState extends State<CamerasScreen> {
                       'assets/menu.png',
                       width: 24,
                       height: 24,
-                      color: const Color(0xFF1F1F1F),
+                      color: textDarkColor,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
+                        return Icon(
                           Icons.menu_rounded,
                           size: 28,
-                          color: Color(0xFF1F1F1F),
+                          color: textDarkColor,
                         );
                       },
                     ),
@@ -502,13 +424,13 @@ class _CamerasScreenState extends State<CamerasScreen> {
                         value: 'select',
                         child: Row(
                           children: [
-                            Icon(Icons.check_box_outlined, color: Colors.grey[700], size: 20),
+                            Icon(Icons.check_box_outlined, color: isDark ? Colors.white70 : Colors.grey[700], size: 20),
                             const SizedBox(width: 12),
                             Text(
                               'Select',
                               style: TextStyle(
                                 fontSize: 15,
-                                color: Colors.grey[800],
+                                color: isDark ? Colors.white : Colors.grey[800],
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -540,12 +462,12 @@ class _CamerasScreenState extends State<CamerasScreen> {
                       'assets/menu.png',
                       width: 24,
                       height: 24,
-                      color: const Color(0xFF1F1F1F),
+                      color: textDarkColor,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
+                        return Icon(
                           Icons.menu_rounded,
                           size: 28,
-                          color: Color(0xFF1F1F1F),
+                          color: textDarkColor,
                         );
                       },
                     ),
@@ -688,6 +610,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
   }
 
   Widget _buildCategoriesTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GridView.builder(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -710,8 +633,9 @@ class _CamerasScreenState extends State<CamerasScreen> {
           },
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6),
               borderRadius: BorderRadius.circular(20),
+              border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.015),
@@ -746,26 +670,26 @@ class _CamerasScreenState extends State<CamerasScreen> {
                               Icons.play_arrow_rounded,
                               color: Colors.white,
                               size: 26,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 Container(
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6),
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
                   ),
                   child: Text(
                     cat['name'],
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1F2937),
+                      color: isDark ? Colors.white : const Color(0xFF1F2937),
                       letterSpacing: -0.1,
                     ),
                   ),
@@ -852,14 +776,16 @@ class _CamerasScreenState extends State<CamerasScreen> {
 
   // ── Reusable Grid Stream Card Widget ─────────────────────────────────────────
   Widget _buildCameraCard(Map<String, dynamic> camera, {required bool isHistoryTab}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isFav = camera['isFavorite'] as bool;
     final id = camera['id'] as String;
     final isSelected = _selectedHistoryIds.contains(id);
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(20),
+        border: isDark ? Border.all(color: Colors.white10, width: 1.0) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -881,7 +807,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
                     children: [
                       Positioned.fill(
                         child: Image.network(
-                          camera['imageUrl'],
+                          camera['imageUrl'] ?? camera['fallbackImageUrl'] ?? 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return Image.network(
@@ -959,7 +885,7 @@ class _CamerasScreenState extends State<CamerasScreen> {
                             height: 26,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white,
+                              color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.08),
@@ -971,24 +897,41 @@ class _CamerasScreenState extends State<CamerasScreen> {
                             alignment: Alignment.center,
                             child: ClipOval(
                               child: Text(
-                                camera['flagEmoji'],
+                                camera['flagEmoji'] ?? '📹',
                                 style: const TextStyle(fontSize: 16),
                               ),
                             ),
                           ),
-                          // heart icon favoriting (Hidden in select mode)
+                          // action buttons (Heart and delete custom)
                           if (!(_isSelectMode && isHistoryTab))
-                            GestureDetector(
-                              onTap: () => _toggleFavorite(id),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.all(6),
-                                child: Icon(
-                                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                  color: isFav ? const Color(0xFFFF2D55) : const Color(0xFF9CA3AF),
-                                  size: 22,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (camera['isCustom'] == true)
+                                  GestureDetector(
+                                    onTap: () => _deleteCustomCamera(id),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 4),
+                                      child: Icon(
+                                        Icons.delete_outline_rounded,
+                                        color: Colors.redAccent,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                GestureDetector(
+                                  onTap: () => _toggleFavorite(id),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.all(6),
+                                    child: Icon(
+                                      isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                      color: isFav ? const Color(0xFFFF2D55) : const Color(0xFF9CA3AF),
+                                      size: 22,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             )
                           else
                             const SizedBox(width: 28, height: 28),
@@ -1000,11 +943,11 @@ class _CamerasScreenState extends State<CamerasScreen> {
                         camera['name'],
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 1.3,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2937),
+                          color: isDark ? Colors.white : const Color(0xFF1F2937),
                         ),
                       ),
                       if (camera['distance'] != null) ...[
@@ -1200,6 +1143,179 @@ class _CamerasScreenState extends State<CamerasScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _deleteCustomCamera(String id) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Delete Custom Stream', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to delete this custom video stream?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await CameraService.instance.deleteCustomCamera(id);
+      _initLocationAndCameras(); // reload
+    }
+  }
+
+  void _showAddCustomCameraDialog() {
+    final formKey = GlobalKey<FormState>();
+    String name = '';
+    String videoUrl = '';
+    double latitude = 0.0;
+    double longitude = 0.0;
+    String category = 'Custom';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: const Text(
+            'Add Live Webcam Feed',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xFF111111)),
+          ),
+          content: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      labelText: 'Stream Name',
+                      hintText: 'e.g. London Traffic Cam',
+                    ),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a name' : null,
+                    onSaved: (v) => name = v!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      labelText: 'Video Stream URL (MP4/M3U8)',
+                      hintText: 'https://...',
+                    ),
+                    keyboardType: TextInputType.url,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return 'Please enter a URL';
+                      if (!v.trim().startsWith('http://') && !v.trim().startsWith('https://')) {
+                        return 'Must start with http:// or https://';
+                      }
+                      return null;
+                    },
+                    onSaved: (v) => videoUrl = v!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Latitude',
+                            hintText: 'e.g. 51.5074',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return 'Enter Lat';
+                            final n = double.tryParse(v);
+                            if (n == null || n < -90 || n > 90) return 'Invalid lat';
+                            return null;
+                          },
+                          onSaved: (v) => latitude = double.parse(v!),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Longitude',
+                            hintText: 'e.g. -0.1278',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return 'Enter Lng';
+                            final n = double.tryParse(v);
+                            if (n == null || n < -180 || n > 180) return 'Invalid lng';
+                            return null;
+                          },
+                          onSaved: (v) => longitude = double.parse(v!),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: category,
+                    decoration: const InputDecoration(labelText: 'Category'),
+                    items: ['City View', 'Traffic', 'Beaches', 'European Street', 'Space', 'Custom']
+                        .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) category = v;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (formKey.currentState!.validate()) {
+                  formKey.currentState!.save();
+                  Navigator.pop(context);
+                  await CameraService.instance.addCustomCamera(
+                    name: name,
+                    latitude: latitude,
+                    longitude: longitude,
+                    videoUrl: videoUrl,
+                    category: category,
+                  );
+                  _initLocationAndCameras(); // reload
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Custom stream "$name" added successfully!'),
+                      backgroundColor: const Color(0xFF1E7E6C),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1E7E6C),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: const Text('Add Stream', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

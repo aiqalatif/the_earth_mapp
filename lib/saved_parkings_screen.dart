@@ -21,13 +21,19 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : Colors.black;
+    final searchBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F4F6);
+    final dividerColor = isDark ? Colors.white10 : const Color(0xFFF3F4F6);
+
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: FirebaseService.instance.getParkingSpotStream(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Colors.white,
-            body: Center(
+          return Scaffold(
+            backgroundColor: scaffoldBg,
+            body: const Center(
               child: CircularProgressIndicator(
                 color: Color(0xFF1E8278),
               ),
@@ -44,18 +50,18 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
         }).toList();
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: scaffoldBg,
             elevation: 0,
             scrolledUnderElevation: 0,
             leadingWidth: 48,
             leading: Padding(
               padding: const EdgeInsets.only(left: 8.0),
               child: IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.black,
+                  color: textDarkColor,
                   size: 22,
                 ),
                 onPressed: () => Navigator.pop(context),
@@ -65,7 +71,7 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                 ? Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
+                      color: searchBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: TextField(
@@ -76,7 +82,7 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                           _searchQuery = val;
                         });
                       },
-                      style: const TextStyle(fontSize: 15, color: Colors.black),
+                      style: TextStyle(fontSize: 15, color: textDarkColor),
                       decoration: InputDecoration(
                         hintText: 'Search parkings...',
                         hintStyle: const TextStyle(
@@ -99,12 +105,12 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                       ),
                     ),
                   )
-                : const Text(
+                : Text(
                     'Saved Parkings',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      color: textDarkColor,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -112,9 +118,9 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
             actions: [
               if (!_isSearchExpanded)
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.search_rounded,
-                    color: Colors.black,
+                    color: textDarkColor,
                     size: 26,
                   ),
                   onPressed: () {
@@ -167,8 +173,8 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                                       left: -10,
                                       child: Container(
                                         padding: const EdgeInsets.all(6),
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
+                                        decoration: BoxDecoration(
+                                          color: isDark ? const Color(0xFF121212) : Colors.white,
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
@@ -181,11 +187,11 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 24),
-                                const Text(
+                                Text(
                                   'No Parking Location Saved',
                                   style: TextStyle(
                                     fontSize: 18,
-                                    color: Color(0xFF111111),
+                                    color: textDarkColor,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
                                   ),
@@ -199,9 +205,9 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                                 const SizedBox(height: 16),
                                 Text(
                                   'No results found for "$_searchQuery"',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
-                                    color: Color(0xFF6B7280),
+                                    color: isDark ? Colors.white70 : const Color(0xFF6B7280),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -212,8 +218,8 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: filteredParkings.length,
-                          separatorBuilder: (context, index) => const Divider(
-                            color: Color(0xFFF3F4F6),
+                          separatorBuilder: (context, index) => Divider(
+                            color: dividerColor,
                             height: 1,
                             thickness: 1,
                           ),
@@ -232,6 +238,10 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
   }
 
   Widget _buildParkingTile(Map<String, dynamic> parking) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF111111);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF888888);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 4.0),
       child: Row(
@@ -258,19 +268,19 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
               children: [
                 Text(
                   parking['name'] ?? 'Parking Spot',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111111),
+                    color: textDarkColor,
                     letterSpacing: -0.1,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   parking['location'] ?? '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
-                    color: Color(0xFF888888),
+                    color: subtitleColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -281,9 +291,9 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
 
           // Trailing three horizontal lines menu icon
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.menu_rounded,
-              color: Color(0xFF111111),
+              color: textDarkColor,
               size: 24,
             ),
             onPressed: () {
@@ -296,9 +306,13 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
   }
 
   void _showOptionsSheet(Map<String, dynamic> parking) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textDarkColor = isDark ? Colors.white : const Color(0xFF111111);
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -315,10 +329,10 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Text(
                     parking['name'] ?? 'Parking Spot',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111111),
+                      color: textDarkColor,
                     ),
                   ),
                 ),
@@ -326,8 +340,8 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                 ListTile(
                   leading:
                       const Icon(Icons.map_outlined, color: Color(0xFF1E8278)),
-                  title: const Text('Show on Map',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text('Show on Map',
+                      style: TextStyle(fontWeight: FontWeight.w600, color: textDarkColor)),
                   onTap: () {
                     Navigator.pop(context);
                     // Pop saved parking screen and optionally return position to map
@@ -337,8 +351,8 @@ class _SavedParkingsScreenState extends State<SavedParkingsScreen> {
                 ListTile(
                   leading: const Icon(Icons.share_outlined,
                       color: Color(0xFF1E8278)),
-                  title: const Text('Share Location',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text('Share Location',
+                      style: TextStyle(fontWeight: FontWeight.w600, color: textDarkColor)),
                   onTap: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
