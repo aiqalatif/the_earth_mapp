@@ -408,6 +408,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['explore_planet_satellite'] ??
                                             'Explore the planet using live satellite data',
                                         bgColor: const Color(0xFFE6F4FF),
+                                        darkBgColor: const Color(0xFF161F2E),
                                         iconAsset: 'assets/image 21.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/earth_map'),
@@ -420,6 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['find_current_position'] ??
                                             'Find your current position on the map',
                                         bgColor: const Color(0xFFFFF1F0),
+                                        darkBgColor: const Color(0xFF281E1C),
                                         iconAsset: 'assets/image 3.png',
                                         onTap: () => _onMyLocationTapped(context),
                                       ),
@@ -448,6 +450,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['explore_earth_3d'] ??
                                             'Explore Earth in an interactive 3D view',
                                         bgColor: const Color(0xFFF3EEFF),
+                                        darkBgColor: const Color(0xFF221A2C),
                                         iconAsset: 'assets/image 10.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/altitude_finder'),
@@ -460,6 +463,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['see_traffic_updates'] ??
                                             'See real-time traffic updates on your route',
                                         bgColor: const Color(0xFFFEFBE8),
+                                        darkBgColor: const Color(0xFF242217),
                                         iconAsset: 'assets/image 11.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/traffic_finder'),
@@ -489,6 +493,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['real_time_sensor_data'] ??
                                             'Real-time data from your device sensors',
                                         bgColor: const Color(0xFFFFF0E6),
+                                        darkBgColor: const Color(0xFF2C1D18),
                                         iconAsset: 'assets/image 18.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/live_sensor'),
@@ -501,6 +506,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         subtitle: tr['monitor_oxygen_quality'] ??
                                             'Monitor oxygen level and air quality',
                                         bgColor: const Color(0xFFF0F5FF),
+                                        darkBgColor: const Color(0xFF162520),
                                         iconAsset: 'assets/image 14.png',
                                         onTap: () => Navigator.pushNamed(
                                             context, '/oxygen_level'),
@@ -567,7 +573,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final homeLoc = ref.watch(homeLocationProvider);
     final bool isEmpty = homeLoc == 'Add Home Location';
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF1E1F28) : Colors.white;
     final titleColor = isDark ? Colors.white : const Color(0xFF111111);
     final subtitleColor = isDark ? Colors.white70 : const Color(0xFF9CA3AF);
 
@@ -780,6 +786,7 @@ class _ToolCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final Color bgColor;
+  final Color darkBgColor;
   final String iconAsset;
   final VoidCallback onTap;
 
@@ -787,6 +794,7 @@ class _ToolCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.bgColor,
+    required this.darkBgColor,
     required this.iconAsset,
     required this.onTap,
   });
@@ -794,7 +802,7 @@ class _ToolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E1E1E) : bgColor;
+    final cardBg = isDark ? darkBgColor : bgColor;
     final titleTextColor = isDark ? Colors.white : const Color(0xFF111111);
     final subtitleColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
 

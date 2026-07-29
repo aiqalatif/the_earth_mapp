@@ -460,6 +460,28 @@ class _ParkingScreenState extends State<ParkingScreen> {
     }
   }
 
+  void _applyMapStyle() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) {
+      try {
+        final darkStyle = await DefaultAssetBundle.of(context).loadString('assets/map_dark_style.json');
+        await _mapController?.setMapStyle(darkStyle);
+      } catch (e) {
+        debugPrint('Error loading dark map style: $e');
+      }
+    } else {
+      await _mapController?.setMapStyle(null);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mapController != null) {
+      _applyMapStyle();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -531,7 +553,10 @@ class _ParkingScreenState extends State<ParkingScreen> {
             Positioned.fill(
               child: GoogleMap(
                 initialCameraPosition: _initialPosition,
-                onMapCreated: (controller) => _mapController = controller,
+                onMapCreated: (controller) {
+                  _mapController = controller;
+                  _applyMapStyle();
+                },
                 markers: _markers,
                 trafficEnabled: _trafficEnabled,
                 mapType: _currentMapType,

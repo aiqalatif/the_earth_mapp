@@ -74,5 +74,9 @@
 	<string>This app needs camera access to take photos with location watermarks.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to the photo library to save captured watermarked photos.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app needs access to speech recognition to search for locations by voice.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app needs access to the microphone for voice commands in map navigation.</string>
 </dict>
 </plist>
